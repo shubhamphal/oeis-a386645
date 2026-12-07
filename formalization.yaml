@@ -1,0 +1,278 @@
+version: "v0.4"
+
+project:
+  name: oeis-a386645
+  description: >-
+    Lean 4 formalization resolving the modulo-6 periodicity conjecture for
+    OEIS A386645 (authored by Paul D. Hanna, August 2025) and the companion
+    modulo-6 periodicity conjecture for OEIS A386644 (authored by Paul D.
+    Hanna, August 2025). For every parameter triple (c, u, P) defining the
+    implicit Hurwitz exponential generating function A(x) = sum_{n >= 0}
+    (A(x)^{c n} + u log A(x) + P(x))^n x^n / n! with A(0) = 1 and P(0) = 0,
+    proves unique solvability and Hurwitz integrality, the universal
+    self-modulus congruences a(n) = 1 (mod n) and l(n) = 0 (mod n) for all
+    n >= 1, a graded p-adic binomial Hopf-coideal congruence and unital
+    subring closure theorem together with an all-prime counterexample to
+    ungraded single-level closure, universal eventual periodicity modulo
+    every integer M >= 1 with explicit period T(M) and threshold N(M) <= M,
+    combinatorial positivity and zero radius of convergence for A386645,
+    sharp biconditional modulo-6 laws for A386645 ([1, 4, 3, 4, 5, 0] for
+    all n != 1, 2) and A386644 ([1, 4, 3, 4, 5, 4] for all n != 1, 2), and
+    2-adic period halving of A386645 modulo 8 to period 4 alongside
+    sharpness of period 8 for log A(x) and A386644.
+  authors:
+    - Shubham Milind Phal
+    - Gemini (Google DeepMind)
+  license: Apache-2.0
+  responsible_maintainers:
+    - Shubham Milind Phal
+
+classification:
+  arxiv:
+    - math.CO
+    - math.NT
+    - math.RA
+  msc2020:
+    - "05A15"
+    - "11A07"
+    - "11B50"
+    - "13F25"
+
+sources:
+  - type: other
+    title: "E.g.f. A(x) satisfies A(x) = Sum_{n>=0} ( A(x)^n + log(A(x)) )^n * x^n / n!."
+    authors:
+      - Paul D. Hanna
+    location: "https://oeis.org/A386645"
+    relationship: background
+    note: >-
+      OEIS entry A386645 (authored August 8, 2025) defining a(n) by the
+      implicit exponential generating function A(x) = sum_{n >= 0}
+      (A(x)^n + log A(x))^n x^n / n! and conjecturing that for n > 6 the
+      residues a(n) mod 6 repeat [1, 4, 3, 4, 5, 0] with period 6.
+    license: CC-BY-SA-4.0
+    author_endorsement: not-contacted
+  - type: other
+    title: "E.g.f. A(x) satisfies A(x) = Sum_{n>=0} (A(x)^n + x)^n * x^n / n!."
+    authors:
+      - Paul D. Hanna
+    location: "https://oeis.org/A386644"
+    relationship: background
+    note: >-
+      Companion OEIS entry A386644 (authored August 8, 2025) defining b(n)
+      by the implicit exponential generating function A(x) = sum_{n >= 0}
+      (A(x)^n + x)^n x^n / n! and conjecturing that for n > 6 the residues
+      b(n) mod 6 repeat [1, 4, 3, 4, 5, 4] with period 6.
+    license: CC-BY-SA-4.0
+    author_endorsement: not-contacted
+  - type: original-proof
+    title: "Universal Modular Periodicity and Graded p-Adic Hurwitz Filtrations for Self-Referential Hurwitz Exponential Generating Functions"
+    authors:
+      - Shubham Milind Phal
+      - Gemini (Google DeepMind)
+    location: "paper/oeis_a386645.pdf"
+    relationship: other
+    note: >-
+      Self-contained 16-page companion paper bundled at paper/oeis_a386645.tex and
+      paper/oeis_a386645.pdf with line-anchored correspondence to
+      OeisA386645.lean across all 26 public definitions and 20 exported
+      theorems.
+    license: Apache-2.0
+    author_endorsement: participated
+
+status:
+  scope: complete
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models:
+        - Gemini
+      framework: Google DeepMind multi-agent proving harness
+      tool_setup: >-
+        Gemini multi-agent system performing proof construction, Lean 4
+        formalization against Mathlib, kernel and axiom verification,
+        comparator checking, and AMS paper preparation.
+
+fidelity:
+  divergences: ""
+
+review:
+  status: self-assessed
+  reviewers:
+    - Shubham Milind Phal
+  notes: >-
+    Verified with zero sorry declarations, strict Mathlib standard linter
+    cleanliness, standard Lean axioms only (propext, Classical.choice,
+    Quot.sound), and independent comparator verification of all 20 exported
+    theorems in comparator.json against Challenge.lean.
+
+alignment:
+  namespace: OeisA386645
+  entrypoints:
+    - OeisA386645.lean
+    - Challenge.lean
+    - Solution.lean
+  definitions:
+    - lean: OeisA386645.hurwitzOne
+      source: "paper/oeis_a386645.pdf (Section 2.1)"
+      note: "OeisA386645.lean:L51. Hurwitz unit sequence."
+    - lean: OeisA386645.hurwitzAdd
+      source: "paper/oeis_a386645.pdf (Section 2.1)"
+      note: "OeisA386645.lean:L56. Pointwise Hurwitz addition."
+    - lean: OeisA386645.hurwitzSmul
+      source: "paper/oeis_a386645.pdf (Section 2.1)"
+      note: "OeisA386645.lean:L59. Integer scalar multiplication on Hurwitz series."
+    - lean: OeisA386645.hurwitzDeriv
+      source: "paper/oeis_a386645.pdf (Section 2.1)"
+      note: "OeisA386645.lean:L62. Hurwitz shift derivative."
+    - lean: OeisA386645.hurwitzMul
+      source: "paper/oeis_a386645.pdf (Section 2.1)"
+      note: "OeisA386645.lean:L66. Binomial Hurwitz convolution."
+    - lean: OeisA386645.hurwitzPow
+      source: "paper/oeis_a386645.pdf (Section 2.1)"
+      note: "OeisA386645.lean:L70. Iterated Hurwitz power."
+    - lean: OeisA386645.hurwitzInvPrefix
+      source: "paper/oeis_a386645.pdf (Section 2.1)"
+      note: "OeisA386645.lean:L75. Recursive prefix for Hurwitz multiplicative inverse."
+    - lean: OeisA386645.hurwitzInv
+      source: "paper/oeis_a386645.pdf (Section 2.1)"
+      note: "OeisA386645.lean:L83. Hurwitz multiplicative inverse for unit-constant series."
+    - lean: OeisA386645.hurwitzLog
+      source: "paper/oeis_a386645.pdf (Section 2.1)"
+      note: "OeisA386645.lean:L86. Hurwitz logarithm via integrated logarithmic derivative."
+    - lean: OeisA386645.polyHurwitz
+      source: "paper/oeis_a386645.pdf (Section 2.1)"
+      note: "OeisA386645.lean:L91. Hurwitz coefficient sequence of a zero-constant integer polynomial."
+    - lean: OeisA386645.polyPowerSeries
+      source: "paper/oeis_a386645.pdf (Section 2.1)"
+      note: "OeisA386645.lean:L95. Rational formal power series of a zero-constant integer polynomial."
+    - lean: OeisA386645.intEgf
+      source: "paper/oeis_a386645.pdf (Section 2.1)"
+      note: "OeisA386645.lean:L99. Exponential generating function of an integer sequence."
+    - lean: OeisA386645.natEgf
+      source: "paper/oeis_a386645.pdf (Section 2.1)"
+      note: "OeisA386645.lean:L103. Exponential generating function of a natural-number sequence."
+    - lean: OeisA386645.genHannaPrefix
+      source: "paper/oeis_a386645.pdf (Section 2.1)"
+      note: "OeisA386645.lean:L107. Joint recursive prefix of generalized Hurwitz sequence and logarithm."
+    - lean: OeisA386645.genHannaSeq
+      source: "paper/oeis_a386645.pdf (Section 1.2)"
+      note: "OeisA386645.lean:L122. Generalized integer sequence a_{c,u,P}."
+    - lean: OeisA386645.genHannaLog
+      source: "paper/oeis_a386645.pdf (Section 1.2)"
+      note: "OeisA386645.lean:L126. Generalized logarithmic companion sequence l_{c,u,P}."
+    - lean: OeisA386645.IsGenHannaEgf
+      source: "paper/oeis_a386645.pdf (Section 1.2)"
+      note: "OeisA386645.lean:L131. Generalized implicit exponential generating function predicate."
+    - lean: OeisA386645.IsA386645Egf
+      source: "paper/oeis_a386645.pdf (Section 1.1)"
+      note: "OeisA386645.lean:L141. OEIS A386645 implicit exponential generating function predicate."
+    - lean: OeisA386645.IsA386644Egf
+      source: "paper/oeis_a386645.pdf (Section 1.1)"
+      note: "OeisA386645.lean:L149. OEIS A386644 companion exponential generating function predicate."
+    - lean: OeisA386645.a386645
+      source: "paper/oeis_a386645.pdf (Section 1.1)"
+      note: "OeisA386645.lean:L157. Canonical OEIS A386645 natural-number sequence a(n)."
+    - lean: OeisA386645.a386645Log
+      source: "paper/oeis_a386645.pdf (Section 1.1)"
+      note: "OeisA386645.lean:L160. Logarithmic companion sequence l(n) of OEIS A386645."
+    - lean: OeisA386645.a386644
+      source: "paper/oeis_a386645.pdf (Section 1.1)"
+      note: "OeisA386645.lean:L163. Companion OEIS A386644 natural-number sequence b(n)."
+    - lean: OeisA386645.InPadicHurwitzFiltration
+      source: "paper/oeis_a386645.pdf (Theorem 1.2)"
+      note: "OeisA386645.lean:L4916. Graded p-adic Hurwitz periodicity filtration F_p."
+    - lean: OeisA386645.primePowPart
+      source: "paper/oeis_a386645.pdf (Section 1.2)"
+      note: "OeisA386645.lean:L5138. Exact prime-power divisor p^{v_p(M)} of M."
+    - lean: OeisA386645.universalPeriod
+      source: "paper/oeis_a386645.pdf (Section 1.2)"
+      note: "OeisA386645.lean:L5142. Universal modular period T(M)."
+    - lean: OeisA386645.universalThreshold
+      source: "paper/oeis_a386645.pdf (Section 1.2)"
+      note: "OeisA386645.lean:L5147. Universal periodicity threshold N(M)."
+  statements:
+    - lean: OeisA386645.existsUnique_genHannaEgf
+      type: theorem
+      source: "paper/oeis_a386645.pdf (Theorem 1.1)"
+      note: "OeisA386645.lean:L757. Unique solvability and Hurwitz integrality for every (c, u, P)."
+    - lean: OeisA386645.isA386645Egf_iff_expFormula
+      type: proposition
+      source: "paper/oeis_a386645.pdf (Proposition 2.1)"
+      note: "OeisA386645.lean:L815. Equivalence of polynomial-power and exponential forms for A386645."
+    - lean: OeisA386645.existsUnique_a386645_seq
+      type: theorem
+      source: "paper/oeis_a386645.pdf (Theorem 1.3)"
+      note: "OeisA386645.lean:L2359. Unique natural-number sequence satisfying the A386645 EGF equation."
+    - lean: OeisA386645.a386645_positivity_and_growth
+      type: theorem
+      source: "paper/oeis_a386645.pdf (Theorem 1.3)"
+      note: "OeisA386645.lean:L2476. Logarithm identity, positivity, growth bound, and zero convergence radius."
+    - lean: OeisA386645.hurwitzPow_prime_pow_cong_one
+      type: lemma
+      source: "paper/oeis_a386645.pdf (Lemma 3.1)"
+      note: "OeisA386645.lean:L2862. Divided-power Frobenius and inverse congruences modulo prime powers."
+    - lean: OeisA386645.genHanna_finite_branch_reduction
+      type: lemma
+      source: "paper/oeis_a386645.pdf (Lemma 3.1)"
+      note: "OeisA386645.lean:L3089. Reduction of a_{c,u,P}(m) modulo p^e to p^e periodic branches."
+    - lean: OeisA386645.hurwitzLog_dvd_of_cong_one
+      type: proposition
+      source: "paper/oeis_a386645.pdf (Proposition 3.3)"
+      note: "OeisA386645.lean:L3219. Universal Hurwitz Gauss congruence n | log_H(f)(n)."
+    - lean: OeisA386645.genHanna_self_modulus_congruences
+      type: theorem
+      source: "paper/oeis_a386645.pdf (Theorem 1.1)"
+      note: "OeisA386645.lean:L3392. Self-modulus congruences a_{c,u,P}(n) = 1 (mod n) and n | l_{c,u,P}(n)."
+    - lean: OeisA386645.binomial_hopf_coideal_congruence
+      type: theorem
+      source: "paper/oeis_a386645.pdf (Theorem 4.2)"
+      note: "OeisA386645.lean:L4822. Master graded p-adic binomial Hopf-coideal congruence."
+    - lean: OeisA386645.hurwitz_padic_filtration_subring
+      type: theorem
+      source: "paper/oeis_a386645.pdf (Theorem 1.2)"
+      note: "OeisA386645.lean:L5026. Unital subring and polynomial closure of the graded p-adic filtration F_p."
+    - lean: OeisA386645.genHanna_prime_pow_periodic
+      type: theorem
+      source: "paper/oeis_a386645.pdf (Theorem 1.1)"
+      note: "OeisA386645.lean:L5046. Universal prime-power eventual periodicity of a_{c,u,P} and l_{c,u,P}."
+    - lean: OeisA386645.genHanna_all_moduli_periodic
+      type: theorem
+      source: "paper/oeis_a386645.pdf (Theorem 1.1)"
+      note: "OeisA386645.lean:L5178. Universal eventual periodicity modulo every integer M >= 1."
+    - lean: OeisA386645.a386645_universal_congruences
+      type: theorem
+      source: "paper/oeis_a386645.pdf (Theorem 1.1)"
+      note: "OeisA386645.lean:L5243. Self-modulus, prime-power, and arbitrary-modulus periodicity for A386645."
+    - lean: OeisA386645.single_level_not_hurwitz_closed
+      type: theorem
+      source: "paper/oeis_a386645.pdf (Theorem 1.2)"
+      note: "OeisA386645.lean:L5275. All-prime counterexample to ungraded single-level Hurwitz closure."
+    - lean: OeisA386645.a386645_initial_values
+      type: theorem
+      source: "paper/oeis_a386645.pdf (Section 5, Table 1)"
+      note: "OeisA386645.lean:L5864. Exact initial values of a(n), l(n), and b(n) for 0 <= n <= 7."
+    - lean: OeisA386645.a386645_mod2_and_mod3
+      type: theorem
+      source: "paper/oeis_a386645.pdf (Theorem 1.4)"
+      note: "OeisA386645.lean:L5899. Complete all-n modulo-2 and modulo-3 evaluations of a(n) and l(n)."
+    - lean: OeisA386645.a386645_mod6_sharp
+      type: theorem
+      source: "paper/oeis_a386645.pdf (Theorem 1.4)"
+      note: "OeisA386645.lean:L5968. Sharp modulo-6 law, minimal period 6, and pure periodicity of l(n) mod 6."
+    - lean: OeisA386645.a386644_resolution
+      type: theorem
+      source: "paper/oeis_a386645.pdf (Theorem 1.4)"
+      note: "OeisA386645.lean:L6045. Sharp modulo-6 and all-moduli resolution for companion OEIS A386644."
+    - lean: OeisA386645.a386645_two_adic_halving_and_sharpness
+      type: theorem
+      source: "paper/oeis_a386645.pdf (Theorem 1.4)"
+      note: "OeisA386645.lean:L6136. Period-4 halving of a(n) mod 8 and sharpness of period 8 for l(n) and b(n)."
+    - lean: OeisA386645.oeis_a386645
+      type: theorem
+      source: "paper/oeis_a386645.pdf (Theorem 1.4)"
+      note: "OeisA386645.lean:L6281. Direct resolution of Paul D. Hanna's modulo-6 conjecture for OEIS A386645."

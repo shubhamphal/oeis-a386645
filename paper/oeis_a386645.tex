@@ -1,0 +1,596 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage[textwidth=6.1in,textheight=8.6in,centering]{geometry}
+\usepackage[expansion=false]{microtype}
+\usepackage[hidelinks,hypertexnames=false,bookmarks=false]{hyperref}
+
+\raggedbottom
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\newcommand{\leandecl}[1]{\begingroup\let\leandus\_\renewcommand{\_}{\leandus\penalty200\relax}\texttt{#1}\endgroup}
+
+\begin{document}
+
+\title[Universal Modular Periodicity for Hurwitz Generating Functions]{Universal Modular Periodicity and Graded $p$-Adic Hurwitz Filtrations for Self-Referential Hurwitz Exponential Generating Functions}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 11B50, 05A15; Secondary 11A07, 13F25}
+\keywords{Exponential generating function, Hurwitz series ring, Kummer congruence, modular periodicity, binomial convolution, Hopf coideal, OEIS A386645, OEIS A386644, formal verification}
+
+\begin{abstract}
+Let $A(x) = \sum_{n \ge 0} a(n) x^n / n!$ be the unique formal exponential generating function with constant term $1$ satisfying $A(x) = \sum_{k \ge 0} (A(x)^k + \log A(x))^k x^k / k!$, and let $B(x) = \sum_{n \ge 0} b(n) x^n / n!$ be the companion series satisfying $B(x) = \sum_{k \ge 0} (B(x)^k + x)^k x^k / k!$. Embedding both series in the three-parameter family $A_{c,u,P}(x) = \sum_{k \ge 0} (A_{c,u,P}(x)^{ck} + u \log A_{c,u,P}(x) + P(x))^k x^k / k!$ with integer $c \ge 0$, integer $u$, and polynomial $P(x) \in x \mathbb{Z}[x]$, every member of the family has integer Hurwitz coefficients, satisfies the universal self-modulus congruences $n \mid (a_{c,u,P}(n) - 1)$ and $n \mid \ell_{c,u,P}(n)$ for all $n \ge 1$ where $\log A_{c,u,P}(x) = \sum_{n \ge 1} \ell_{c,u,P}(n) x^n / n!$, and is eventually periodic modulo every positive integer $M$ with period $T(M) = \mathrm{lcm}_{p^e \parallel M} \, p^e (p - 1)$ for all $n \ge N(M) = \max_{p^e \parallel M} \, p^e$. The proof introduces a graded $p$-adic Kummer filtration on the Hurwitz series ring $\mathbb{Z}[[x]]_{\mathrm{H}}$ and establishes its closure under binomial convolution via a polynomial Hopf-coideal identity for $(X + Y)^{p^{e+1}} - (X + Y)^{p^e}$, together with a general counterexample showing that ungraded single-level periodicity is not closed under Hurwitz multiplication for any prime $p$. Combinatorial species decompositions prove positivity and zero radius of convergence for $A(x)$. Specializing to $M = 6$ resolves in the affirmative the modulo-$6$ periodicity conjectures for both $a(n)$ and $b(n)$ with exact exception set $\{1, 2\}$, proves pure period-$6$ periodicity of $\ell(n) \bmod 6$ from $n = 0$ and the shift congruence $a(n) \equiv \ell(n + 1) \pmod{6}$ for all $n \notin \{1, 2\}$, and establishes $2$-adic period halving of $a(n) \bmod 8$ alongside full-period sharpness for $\ell(n) \bmod 8$ and $b(n) \bmod 8$.
+\end{abstract}
+
+\maketitle
+\section{Introduction}\label{sec:s1}
+
+\subsection{The conjectures for OEIS A386645 and OEIS A386644}
+
+In entry A386645 of the On-Line Encyclopedia of Integer Sequences~\cite{han25b}, authored by Paul D. Hanna on August 8, 2025, the sequence $(a(n))_{n \ge 0}$ is defined by the implicit exponential generating function $A(x) = \sum_{n \ge 0} a(n) x^n / n!$ with $a(0) = 1$ satisfying
+
+\[
+A(x) = \sum_{k = 0}^{\infty} \bigl(A(x)^k + \log A(x)\bigr)^k \frac{x^k}{k!},
+\]
+
+or equivalently the exponential-series identity
+
+\[
+A(x) = \sum_{s = 0}^{\infty} A(x)^{s^2} \exp\bigl(A(x)^s \log(A(x)) \, x\bigr) \frac{x^s}{s!}.
+\]
+
+Its initial values for $0 \le n \le 9$ are
+
+\[
+1, \; 1, \; 5, \; 46, \; 665, \; 13416, \; 350227, \; 11254300, \; 430093617, \; 19067201056.
+\]
+
+Paul D. Hanna conjectured in A386645~\cite{han25b} that for all $n > 6$, the residue $a(n) \bmod 6$ repeats with period $6$ according to the cycle $[1, 4, 3, 4, 5, 0]$ indexed by $n \bmod 6$, so that $a(7) \equiv 4$, $a(8) \equiv 3$, $a(9) \equiv 4$, $a(10) \equiv 5$, $a(11) \equiv 0$, and $a(12) \equiv 1 \pmod{6}$.
+
+On the same date, Paul D. Hanna introduced the companion entry A386644~\cite{han25a}, defined by the exponential generating function $B(x) = \sum_{n \ge 0} b(n) x^n / n!$ with $b(0) = 1$ satisfying
+
+\[
+B(x) = \sum_{k = 0}^{\infty} \bigl(B(x)^k + x\bigr)^k \frac{x^k}{k!},
+\]
+
+whose initial values for $0 \le n \le 9$ are
+
+\[
+1, \; 1, \; 5, \; 34, \; 437, \; 7996, \; 191497, \; 5679178, \; 200959929, \; 8269303384,
+\]
+
+and observed the analogous repeating pattern $[1, 4, 3, 4, 5, 4]$ modulo $6$ for $n > 6$, contrasting both sequences with the earlier constant-base entry A136516~\cite{han08} defined by $a_{136516}(n) = (2^n + 1)^n$, whose exponential generating function is $\sum_{k \ge 0} (2^k + 1)^k x^k / k! = \sum_{k \ge 0} 2^{k^2} \exp(2^k x) x^k / k!$.
+
+The appearance of the transcendental summand $\log A(x) = \sum_{n \ge 1} \ell(n) x^n / n!$ inside every $k$-th power presents two immediate obstacles. First, even integrality and positivity of $a(n)$ and $\ell(n)$ are nontrivial: expanding $\log(1 + H) = \sum_{j \ge 1} (-1)^{j-1} H^j / j$ introduces alternating signs and arbitrary denominators $j$, while the factor $1 / k!$ in the outer sum compounds the potential denominators. Second, for a prime power $p^e$ with $e \ge 2$, the classical Kummer period $p^{e-1}(p - 1)$ already fails for $\ell(n) \bmod 4$ (which has minimal eventual period $4$ rather than $2$) and for $b(n) \bmod 9$ (which has minimal eventual period $18$ rather than $6$), because $\log A(x)$ is formed by integrating $A'(x) A(x)^{-1}$, shifting indices by $1$ and introducing an additional factor of $p$ into the period; moreover, the class of integer sequences that are eventually periodic modulo $p^e$ with fixed period $p^e(p - 1)$ is not itself closed under binomial convolution.
+
+\subsection{Main results}
+
+To treat A386645, A386644, and their logarithmic companions uniformly, fix parameters $c \in \mathbb{N}$, $u \in \mathbb{Z}$, and an ordinary polynomial $P(x) = \sum_{j = 0}^{d - 1} p_j x^{j + 1} \in x \mathbb{Z}[x]$ with zero constant term, encoded by its coefficient list $P = [p_0, \ldots, p_{d - 1}]$. Consider the generalized implicit functional equation
+
+\[
+A(x) = \sum_{k = 0}^{\infty} \bigl(A(x)^{ck} + u \log A(x) + P(x)\bigr)^k \frac{x^k}{k!}
+\]
+
+in the formal power series ring $\mathbb{Q}[[x]]$, interpreted coefficientwise: since $A(x)$ has constant term $1$, the series $A(x)^{ck} + u \log A(x) + P(x)$ has constant term $1$, so multiplication by $x^k$ forces every summand with $k > m$ to vanish in degree $m$. The specialization $(c, u, P) = (1, 1, [])$ recovers A386645, $(c, u, P) = (1, 0, [1])$ recovers A386644, and $(c, u, P) = (1, 0, [])$ recovers A155806~\cite{han09}, defined by $C(x) = \sum_{k \ge 0} C(x)^{k^2} x^k / k!$.
+
+For each integer $M \ge 1$ and each prime $p \mid M$, write $p^{v_p(M)} \parallel M$ for the exact prime-power divisor of $M$, and define the universal period and threshold
+
+\[
+T(M) = \mathrm{lcm}_{p \mid M} \, p^{v_p(M)}(p - 1), \qquad N(M) = \max_{p \mid M} \, p^{v_p(M)},
+\]
+
+where the least common multiple and maximum range over all prime divisors $p$ of $M$, with the empty conventions $T(1) = 1$ and $N(1) = 0$.
+
+\begin{theorem}[Integrality, self-modulus congruences, and universal modular periodicity]\label{thm:main}
+For every $c \in \mathbb{N}$, $u \in \mathbb{Z}$, and $P(x) \in x \mathbb{Z}[x]$, there exists a unique formal power series $A_{c,u,P}(x) \in \mathbb{Q}[[x]]$ with constant term $1$ satisfying the functional equation above. Writing $A_{c,u,P}(x) = \sum_{n \ge 0} a_{c,u,P}(n) x^n / n!$ and $\log A_{c,u,P}(x) = \sum_{n \ge 1} \ell_{c,u,P}(n) x^n / n!$ with $\ell_{c,u,P}(0) = 0$, the following hold:
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item Every coefficient $a_{c,u,P}(n)$ and $\ell_{c,u,P}(n)$ belongs to $\mathbb{Z}$, with $a_{c,u,P}(0) = 1$, $a_{c,u,P}(1) = 1$, and $\ell_{c,u,P}(1) = 1$.
+\item For every integer $n \ge 1$, the self-modulus congruences $a_{c,u,P}(n) \equiv 1 \pmod{n}$ and $\ell_{c,u,P}(n) \equiv 0 \pmod{n}$ hold.
+\item For every prime $p$, every integer $e \ge 1$, and every integer $n \ge p^e$,
+\[
+a_{c,u,P}\bigl(n + p^e(p - 1)\bigr) \equiv a_{c,u,P}(n) \pmod{p^e}, \qquad \ell_{c,u,P}\bigl(n + p^e(p - 1)\bigr) \equiv \ell_{c,u,P}(n) \pmod{p^e}.
+\]
+\item For every integer $M \ge 1$, one has $T(M) \ge 1$, $N(M) \le M$, and for all $n \ge N(M)$,
+\[
+a_{c,u,P}\bigl(n + T(M)\bigr) \equiv a_{c,u,P}(n) \pmod{M}, \qquad \ell_{c,u,P}\bigl(n + T(M)\bigr) \equiv \ell_{c,u,P}(n) \pmod{M}.
+\]
+\end{enumerate}
+\end{theorem}
+
+The algebraic engine behind Parts (3) and (4) of Theorem~\ref{thm:main} is an intrinsic subring theorem for the Hurwitz series ring $\mathbb{Z}[[x]]_{\mathrm{H}}$ equipped with pointwise addition and the binomial convolution $(f \star g)(n) = \sum_{k = 0}^n \binom{n}{k} f(k) g(n - k)$.
+
+\begin{theorem}[Graded $p$-adic Hurwitz filtration and failure of ungraded closure]\label{thm:filtration}
+Let $p$ be a prime, and define $\mathcal{F}_p \subseteq \mathbb{Z}[[x]]_{\mathrm{H}}$ to be the set of all sequences $f : \mathbb{N} \to \mathbb{Z}$ such that
+
+\[
+f\bigl(n + p^e(p - 1)\bigr) \equiv f(n) \pmod{p^e} \qquad \text{for all } e \ge 1 \text{ and all } n \ge p^e.
+\]
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item The subset $\mathcal{F}_p$ is a unital subring of $\mathbb{Z}[[x]]_{\mathrm{H}}$: it contains the Hurwitz unit $\delta_{n,0}$, contains every ordinary polynomial $P(x) \in x \mathbb{Z}[x]$ viewed as a Hurwitz series $n! [x^n] P(x)$, is closed under addition, scalar multiplication, Hurwitz multiplication $\star$, and the index shift $(\partial f)(n) = f(n + 1)$, is closed under Hurwitz inversion $f \mapsto f^{\star (-1)}$ whenever $f(0) = 1$, and contains $\log_{\mathrm{H}}(f)$ whenever $f \in \mathcal{F}_p$ satisfies $f(0) = f(1) = 1$ and $n \mid (f(n) - 1)$ for all $n \ge 1$.
+\item By contrast, ungraded single-level periodicity fails to be closed under $\star$ for every prime $p$: setting $T = p^2(p - 1)$ and defining indicator sequences $F(n) = \mathbf{1}_{n \equiv 0 \pmod{T}}$ and $G(n) = \mathbf{1}_{n \equiv p^2 \pmod{T}}$, both $F$ and $G$ are strictly periodic of period $T$ on all of $\mathbb{N}$ (hence satisfy the $e = 2$ congruence everywhere), yet
+\[
+(F \star G)(p^2 + T) - (F \star G)(p^2) \not\equiv 0 \pmod{p^2}.
+\]
+\end{enumerate}
+\end{theorem}
+
+On the combinatorial and analytic side, Theorem~\ref{thm:comb} shows that both $a(n)$ and $\ell(n)$ for A386645 are strictly positive natural numbers enumerating labeled recursive structures and their connected components, and that $A(x)$ diverges everywhere outside the origin.
+
+\begin{theorem}[Equivalence, positivity, and zero radius of convergence for A386645]\label{thm:comb}
+The polynomial-power and exponential functional equations define the same elements of $\mathbb{Q}[[x]]$. There is a unique sequence $a : \mathbb{N} \to \mathbb{N}$ such that the exponential generating function $A(x) = \sum_{n \ge 0} a(n) x^n / n!$ satisfies this equation, and a companion sequence $\ell : \mathbb{N} \to \mathbb{N}$ with $\ell(0) = 0$ such that $\log A(x) = \sum_{n \ge 1} \ell(n) x^n / n!$. Furthermore:
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item $a(n) \ge 1$ for all $n \ge 0$ and $\ell(n) \ge 1$ for all $n \ge 1$.
+\item $n\bigl(a(n - 1) + \ell(n - 1)\bigr) \le \ell(n) < a(n)$ for all $n \ge 2$.
+\item For every $R \in \mathbb{Q}$, there exists $N \in \mathbb{N}$ such that $a(n) / n! \ge R^n$ for all $n \ge N$; in particular, $A(x)$ has radius of convergence $0$.
+\end{enumerate}
+\end{theorem}
+
+Combining Theorem~\ref{thm:main} with verified finite modular tables resolves Paul D. Hanna's modulo-$6$ conjecture for A386645 in sharpened biconditional form, resolves the companion modulo-$6$ conjecture for A386644, and uncovers an unexpected $2$-adic period-halving phenomenon for A386645 modulo $8$ alongside full-period sharpness of $T(8) = 8$.
+
+\begin{theorem}[Sharp resolution of A386645, A386644, and $2$-adic halving versus sharpness]\label{thm:oeis}
+Let $a(n)$, $\ell(n)$, and $b(n)$ be the sequences of A386645, $\log A(x)$, and A386644.
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item \textup{(Sharp modulo-$6$ law and resolution of A386645.)} Letting $r_6 = [1, 4, 3, 4, 5, 0]$, one has $a(n) \equiv r_6[n \bmod 6] \pmod{6}$ if and only if $n \notin \{1, 2\}$; in particular, the conjecture holds for all $n > 6$ (and in fact for $n = 0$ and all $n \ge 3$). Every eventual period $T \ge 1$ of $a(n) \bmod 6$ is divisible by $6$.
+\item \textup{(Pure modulo-$6$ periodicity of $\ell(n)$ and shift congruence.)} For every $n \ge 0$ with no exceptions, $\ell(n) \equiv s_6[n \bmod 6] \pmod{6}$ where $s_6 = [0, 1, 4, 3, 4, 5]$. Consequently, $a(n) \equiv \ell(n + 1) \pmod{6}$ holds if and only if $n \notin \{1, 2\}$.
+\item \textup{(Companion resolution of A386644.)} There is a unique sequence $b : \mathbb{N} \to \mathbb{N}$ whose exponential generating function satisfies $B(x) = \sum_{k \ge 0} (B(x)^k + x)^k x^k / k!$. It satisfies $b(n + T(M)) \equiv b(n) \pmod{M}$ for all $M \ge 1$ and $n \ge N(M)$, and with $t_6 = [1, 4, 3, 4, 5, 4]$ one has $b(n) \equiv t_6[n \bmod 6] \pmod{6}$ if and only if $n \notin \{1, 2\}$.
+\item \textup{($2$-adic period halving and sharpness of $T(8) = 8$.)} Modulo $4$, $a(n) \equiv [1, 0, 3, 0][n \bmod 4] \pmod{4}$ if and only if $n \notin \{1, 2, 3\}$. Modulo $8$, although $T(8) = 8$, the sequence $a(n)$ halves in period: $a(n) \equiv [1, 0, 3, 4][n \bmod 4] \pmod{8}$ if and only if $n \notin \{1, 2, 3\}$. By contrast, $\ell(n) \equiv [0, 1, 2, 3, 4, 1, 6, 3][n \bmod 8] \pmod{8}$ if and only if $n \notin \{2, 3\}$, and $b(n) \equiv [1, 0, 5, 6, 5, 4, 1, 2][n \bmod 8] \pmod{8}$ if and only if $n \notin \{1, 3\}$; neither $\ell(n) \bmod 8$ nor $b(n) \bmod 8$ admits eventual period $4$, showing that the universal period $T(2^3) = 8$ is best possible on the family.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Relation to existing literature}
+
+The arithmetic of Hurwitz series originates in Hurwitz's 1898 study of lemniscate development coefficients~\cite{hur98}, and its modern ring-theoretic structure (including divided powers, differential closure, and unit inversion) was systematized by Keigher~\cite{kei97}. Classical Kummer congruences for coefficients of exponential generating functions and their products were developed by Carlitz~\cite{car55} for generalized Bell and Stirling numbers, by Stevens~\cite{ste61} for Hurwitz products of sequences satisfying finite-difference Kummer systems, by Snyder~\cite{sny82} for general Hurwitz series over valuation rings, and by Gessel~\cite{ges82,ges83,ges03} via divided-power and umbral methods.
+
+Two features distinguish the present setting from the classical Carlitz, Stevens, and Snyder framework. First, classical Kummer systems impose iterated forward-difference congruences $\Delta_{p - 1}^e f(n) \equiv 0 \pmod{p^e}$ at the step $p - 1$ (giving single-difference period $p^{e - 1}(p - 1)$ modulo $p^e$); such systems are closed under Hurwitz multiplication and divided powers $(f^k)/k!$, but they are \emph{not} closed under the Hurwitz logarithm $\log_{\mathrm{H}}(f) = \int (\partial f) \star f^{\star (-1)}$ because integration introduces a $1/n$ factor in ordinary coefficients, which translates in Hurwitz coefficients to the loss of one power of $p$ on the Kummer step. In the graded filtration $\mathcal{F}_p$, scaling the step from $p^{e - 1}(p - 1)$ to $p^e(p - 1)$ gives closure under Hurwitz multiplication, $\partial$, unit inversion, and (together with the universal self-modulus congruence at the single boundary point $n = p^e$) the Hurwitz logarithm $\log_{\mathrm{H}}$, using only \emph{first-order} differences $f(n + p^d(p - 1)) - f(n) \equiv 0 \pmod{p^d}$ across $1 \le d \le e$ with no higher difference operators. As Theorem~\ref{thm:filtration}(2) demonstrates, the simultaneous presence of the lower levels $1 \le d < e$ is essential and cannot be omitted. Second, the implicit defining equation of $A_{c,u,P}(x)$ couples all infinitely many powers $k \ge 0$ with variable exponents $A^{ck}$ and the logarithm $u \log A$; this infinite self-reference decouples modulo $p^e$ in two stages, first collapsing the sum over $k$ into $p^e$ periodic residue branches via the divided-power Frobenius congruence $f^{\star p^e} \equiv \mathbf{1} \pmod{p^e}$, and then inducting causally on a truncated filtration $\mathcal{F}_{p, N}$ up to degree $N$.
+
+None of Carlitz~\cite{car55}, Gessel~\cite{ges82,ges83,ges03}, Hurwitz~\cite{hur98}, Keigher~\cite{kei97}, Snyder~\cite{sny82}, or Stevens~\cite{ste61} considers implicit generating functions of the form $\sum_{k \ge 0} (A^{ck} + u \log A + P)^k x^k / k!$, and the conjectures in A386645 and A386644~\cite{han25a,han25b} have remained unresolved since their formulation.
+
+\section{The Hurwitz Ring, Combinatorial Species, and Divergence}\label{sec:s2}
+
+\subsection{Hurwitz operations and existence of the generalized family}
+
+Identify a sequence $f : \mathbb{N} \to \mathbb{Z}$ with its formal exponential generating function $\mathcal{E}(f)(x) = \sum_{n \ge 0} f(n) x^n / n! \in \mathbb{Q}[[x]]$. On coefficient sequences, define the unit $\mathbf{1}(n) = \delta_{n, 0}$, pointwise addition $(f + g)(n) = f(n) + g(n)$, scalar multiplication $(u \cdot f)(n) = u f(n)$, the Hurwitz derivative $(\partial f)(n) = f(n + 1)$, and the Hurwitz product
+
+\[
+(f \star g)(n) = \sum_{k = 0}^{n} \binom{n}{k} f(k) g(n - k),
+\]
+
+with iterated powers $f^{\star 0} = \mathbf{1}$ and $f^{\star (k + 1)} = f^{\star k} \star f$. The map $\mathcal{E} : (\mathbb{Z}[[x]]_{\mathrm{H}}, +, \star, \mathbf{1}) \to \mathbb{Q}[[x]]$ is an injective ring homomorphism intertwining $\partial$ with formal differentiation $d/dx$~\cite{hur98,kei97}.
+
+Every $f \in \mathbb{Z}[[x]]_{\mathrm{H}}$ with $f(0) = 1$ admits a unique Hurwitz inverse $f^{\star (-1)} \in \mathbb{Z}[[x]]_{\mathrm{H}}$ satisfying $f^{\star (-1)}(0) = 1$ and
+
+\[
+f^{\star (-1)}(n) = -\sum_{k = 1}^{n} \binom{n}{k} f(k) f^{\star (-1)}(n - k) \qquad (n \ge 1).
+\]
+
+Consequently, the Hurwitz logarithm $\log_{\mathrm{H}}(f) \in \mathbb{Z}[[x]]_{\mathrm{H}}$ defined by
+
+\[
+\log_{\mathrm{H}}(f)(0) = 0, \qquad \log_{\mathrm{H}}(f)(n + 1) = \bigl((\partial f) \star f^{\star (-1)}\bigr)(n) = \sum_{k = 0}^{n} \binom{n}{k} f(k + 1) f^{\star (-1)}(n - k)
+\]
+
+has \emph{integer} coefficients without any division. Under the map $\mathcal{E}$, its formal derivative is $\mathcal{E}(f)' \mathcal{E}(f)^{-1}$ and its constant term is $0$, whence $\mathcal{E}(\log_{\mathrm{H}}(f)) = \log \mathcal{E}(f)$ and $\exp(\mathcal{E}(\log_{\mathrm{H}}(f))) = \mathcal{E}(f)$ in $\mathbb{Q}[[x]]$. Equivalently, multiplying $\partial \log_{\mathrm{H}}(f) = (\partial f) \star f^{\star (-1)}$ by $f$ in $\mathbb{Z}[[x]]_{\mathrm{H}}$ gives the standard connected-component recurrence
+
+\[
+\log_{\mathrm{H}}(f)(n + 1) = f(n + 1) - \sum_{j = 0}^{n - 1} \binom{n}{j} \log_{\mathrm{H}}(f)(j + 1) f(n - j) \qquad (n \ge 0).
+\]
+
+For a polynomial $P(x) = \sum_{j = 0}^{d - 1} p_j x^{j + 1} \in x \mathbb{Z}[x]$, its Hurwitz coefficient sequence is $P_{\mathrm{H}}(0) = 0$ and $P_{\mathrm{H}}(j + 1) = (j + 1)! \, p_j$ (with $p_j = 0$ for $j \ge d$), so that $\mathcal{E}(P_{\mathrm{H}}) = P(x)$. The functional equation for $A_{c,u,P}(x)$ translates coefficientwise to $a_{c,u,P}(0) = 1$ and, for every $m \ge 1$,
+
+\[
+a_{c,u,P}(m) = \sum_{k = 1}^{m} \binom{m}{k} \bigl(a_{c,u,P}^{\star (ck)} + u \cdot \ell_{c,u,P} + P_{\mathrm{H}}\bigr)^{\star k}(m - k),
+\]
+
+where $\ell_{c,u,P} = \log_{\mathrm{H}}(a_{c,u,P})$. Indeed, multiplying the degree-$(m - k)$ coefficient of $\mathcal{E}(B_k)^k$ by $m! / k!$ produces $m! / (k! (m - k)!) = \binom{m}{k}$ times $B_k^{\star k}(m - k)$, absorbing the denominator $1 / k!$ into an integer binomial coefficient. Moreover, for each $1 \le k \le m$, one has $m - k \le m - 1$, so the right-hand side depends exclusively on $a_{c,u,P}(j)$ and $\ell_{c,u,P}(j)$ for $0 \le j \le m - 1$. Strong recursion therefore produces a unique integral sequence $a_{c,u,P} : \mathbb{N} \to \mathbb{Z}$ with $\mathcal{E}(a_{c,u,P})$ solving the functional equation, and any solution in $\mathbb{Q}[[x]]$ coincides with $\mathcal{E}(a_{c,u,P})$ by strong induction on $m$. At $m = 1$, only $k = 1$ and $m - k = 0$ contribute, giving $a_{c,u,P}(1) = \binom{1}{1} \cdot 1 = 1$ and $\ell_{c,u,P}(1) = a_{c,u,P}(1) = 1$.
+
+\begin{proposition}[Equivalence of polynomial-power and exponential forms]\label{prop:exp}
+A series $A \in \mathbb{Q}[[x]]$ with constant term $1$ satisfies $A(x) = \sum_{k \ge 0} (A(x)^k + \log A(x))^k x^k / k!$ if and only if it satisfies $A(x) = \sum_{s \ge 0} A(x)^{s^2} \exp(A(x)^s \log(A(x)) \, x) x^s / s!$.
+
+\end{proposition}
+
+\begin{proof}
+Since $A^k$ and $\log A$ commute in $\mathbb{Q}[[x]]$, the binomial expansion $(A^k + \log A)^k = \sum_{s = 0}^k \binom{k}{s} (A^k)^s (\log A)^{k - s}$, after division by $k!$, rewrites the coefficient of $x^m$ as
+\[
+\sum_{k = 0}^{m} \sum_{s = 0}^{k} \frac{[x^{m - k}] \bigl(A^{ks} (\log A)^{k - s}\bigr)}{s! (k - s)!}.
+\]
+
+Reindexing via $(s, j)$ with $k = s + j$ and $0 \le j \le m - s$ yields the identity $A^{(s + j)s} (\log A)^j = A^{s^2} (A^s \log A)^j$. Since $A^s \log(A) \, x$ has zero constant term, the formal series $\exp(A^s \log(A) \, x)$ agrees with $\sum_{j = 0}^{m - s} (A^s \log A)^j x^j / j!$ through degree $m - s$, matching the reindexed double sum term by term.
+\end{proof}
+
+\subsection{Labeled fiber configurations, positivity, and zero radius of convergence}
+
+Although $a(n) = a_{1,1,[]}(n)$ and $\ell(n) = \ell_{1,1,[]}(n)$ lie in $\mathbb{Z}$ by construction, proving $a(n) \ge 1$ and $\ell(n) \ge 1$ requires cancelling the alternating signs in $\log_{\mathrm{H}}(a)$. This follows by interpreting both $a(n)$ and $\ell(n)$ simultaneously as weighted counts of finite labeled configurations on the vertex set $[n] = \{0, 1, \ldots, n - 1\}$.
+
+\begin{definition}[Labeled fiber configurations]\label{def:fiber}
+For $n \ge 1$, a \emph{valid fiber configuration} on $[n]$ is a quadruple $\gamma = (S, W, \tau, U)$ consisting of a nonempty root set $S \subseteq [n]$, a primary parent map $W : [n] \to [n]$, a Boolean fiber tag $\tau : [n] \to \{\mathrm{false}, \mathrm{true}\}$, and a secondary attachment map $U : [n] \to [n]$ satisfying:
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item $W(x) = x$ for $x \in S$, and $W(x) \in S$ for $x \notin S$; thus the non-root vertices partition into fibers $W_s = \{y \in [n] \setminus S : W(y) = s\}$ for $s \in S$.
+\item $\tau(x) = \mathrm{false}$ for $x \notin S$, and whenever $\tau(s) = \mathrm{true}$ for $s \in S$, the fiber $W_s$ is nonempty.
+\item For every $x \in [n]$, if $x \notin S$ and $\tau(W(x)) = \mathrm{false}$, then $U(x) \in S$ (partitioning $W_s$ into $|S|$ labeled subfibers $W_{s, t} = \{y \in W_s : U(y) = t\}$ for $t \in S$); otherwise $U(x) = x$.
+\end{enumerate}
+
+Associate to $\gamma$ the undirected adjacency relation on $[n]$ generated by edges $\{x, W(x)\}$ for $x \notin S$ and edges $\{x, U(x)\}$ for $x \notin S$ with $\tau(W(x)) = \mathrm{false}$, and call $\gamma$ \emph{connected} if every vertex of $[n]$ lies in the connected component of $0$.
+\end{definition}
+
+Define non-negative integer sequences $(a_{\mathrm{c}}(n))_{n \ge 0}$ and $(\ell_{\mathrm{c}}(n))_{n \ge 0}$ simultaneously by $a_{\mathrm{c}}(0) = 1$, $\ell_{\mathrm{c}}(0) = 0$, and for $n \ge 1$,
+
+\[
+a_{\mathrm{c}}(n) = \sum_{\gamma \text{ valid on } [n]} \mathrm{wt}(\gamma), \qquad \ell_{\mathrm{c}}(n) = \sum_{\gamma \text{ connected on } [n]} \mathrm{wt}(\gamma),
+\]
+
+where the multiplicative weight of $\gamma = (S, W, \tau, U)$ depends only on $a_{\mathrm{c}}(j)$ and $\ell_{\mathrm{c}}(j)$ for $j \le n - 1$:
+
+\[
+\mathrm{wt}(\gamma) = \prod_{s \in S} \begin{cases} \ell_{\mathrm{c}}(|W_s|) & \text{if } \tau(s) = \mathrm{true}, \\ \prod_{t \in S} a_{\mathrm{c}}(|W_{s, t}|) & \text{if } \tau(s) = \mathrm{false}. \end{cases}
+\]
+
+\emph{Proof of Theorem~\ref{thm:comb}.} Fix $n \ge 1$, a $k$-element subset $S \subseteq [n]$ ($1 \le k \le n$), and a fiber partition $(W_s)_{s \in S}$ of $[n] \setminus S$. Independently at each $s \in S$, choosing $\tau(s) = \mathrm{true}$ (permitted exactly when $|W_s| \ge 1$, matching $\ell_{\mathrm{c}}(0) = 0$) contributes weight $\ell_{\mathrm{c}}(|W_s|)$, while choosing $\tau(s) = \mathrm{false}$ and a map $U|_{W_s} : W_s \to S$ partitions $W_s$ into $k$ labeled blocks and contributes weight $\sum_{W_s = \bigsqcup_{t \in S} B_t} \prod_{t \in S} a_{\mathrm{c}}(|B_t|) = a_{\mathrm{c}}^{\star k}(|W_s|)$. Distributing the product over $s \in S$, summing over ordered $k$-block partitions of $[n] \setminus S$, and counting the $\binom{n}{k}$ choices of $S$ yields
+
+\[
+a_{\mathrm{c}}(n) = \sum_{k = 1}^{n} \binom{n}{k} \bigl(a_{\mathrm{c}}^{\star k} + \ell_{\mathrm{c}}\bigr)^{\star k}(n - k).
+\]
+
+Next, for any valid configuration $\gamma = (S, W, \tau, U)$ on $[n + 1]$, let $C \subseteq [n + 1]$ be the connected component of $0$, and set $D = [n + 1] \setminus C$. Because every non-root vertex $x$ is adjacent to $W(x) \in S$ (and to $U(x) \in S$ whenever $\tau(W(x)) = \mathrm{false}$), the subset $C$ contains at least one element of $S$ (namely $0$ if $0 \in S$, or $W(0)$ if $0 \notin S$), and both $W$ and $U$ preserve $C$ and $D$ separately; moreover, the fiber of each $s \in S \cap C$ lies wholly in $C$, and the fiber of each $s \in S \cap D$ lies wholly in $D$. Hence $\gamma$ is uniquely determined by: (i) the subset $C$ containing $0$, with either $C = [n + 1]$ (giving $\ell_{\mathrm{c}}(n + 1)$) or $|C| = j + 1$ for some $0 \le j \le n - 1$ (with $\binom{n}{j}$ choices for $C \setminus \{0\}$); (ii) a connected configuration $\gamma_1$ on $C$ (obtained by relabeling along the unique order-preserving bijection $C \cong [j + 1]$); and (iii) an arbitrary valid configuration $\gamma_2$ on $D \cong [n - j]$. Since the weight factors multiplicatively as $\mathrm{wt}(\gamma) = \mathrm{wt}(\gamma_1) \mathrm{wt}(\gamma_2)$, summing over all $C$ yields
+
+\[
+a_{\mathrm{c}}(n + 1) = \ell_{\mathrm{c}}(n + 1) + \sum_{j = 0}^{n - 1} \binom{n}{j} \ell_{\mathrm{c}}(j + 1) a_{\mathrm{c}}(n - j).
+\]
+
+Comparing these two recurrences simultaneously by strong induction with those of $a(n)$ and $\ell(n) = \log_{\mathrm{H}}(a)(n)$ gives $a(n) = a_{\mathrm{c}}(n) \ge 0$ and $\ell(n) = \ell_{\mathrm{c}}(n) \ge 0$ for all $n \ge 0$, establishing existence and uniqueness of the natural-number solution and non-negativity of $\ell(n)$.
+
+For $n \ge 2$, the singleton-root configurations with $S = \{s\}$ ($s \in [n]$) have a single fiber $W_s = [n] \setminus \{s\}$ of size $n - 1$, are automatically connected, and come in two disjoint families of size $n$: $\tau(s) = \mathrm{false}$ with $U(x) = s$ (weight $a(n - 1)$), and $\tau(s) = \mathrm{true}$ (weight $\ell(n - 1)$). Thus $\ell(n) \ge n(a(n - 1) + \ell(n - 1))$ for all $n \ge 2$. Since $a(0) = a(1) = \ell(1) = 1$, induction gives $\ell(n) \ge 1$ and $a(n) \ge 1$ for all $n \ge 1$, and the component recurrence gives $a(n) - \ell(n) \ge \ell(1) a(n - 1) \ge 1$ for all $n \ge 2$.
+
+Finally, let $R \in \mathbb{Q}$ and choose an integer $K \ge 1$ with $|R| \le K$. Since $a(j) \ge 1$ and $\ell(j) \ge 0$ for all $j$, with $a(0) = a(1) = 1$, induction on $m$ shows that the falling factorial satisfies $m! / (m - r)! \le a^{\star m}(r)$ for all $0 \le r \le m$; monotonicity of Hurwitz powers then gives $(k^2)! / (k^2 - r)! \le (a^{\star k})^{\star k}(r) \le (a^{\star k} + \ell)^{\star k}(r)$ for all $0 \le r \le k^2$. For any $n \ge 650 K^4$, put $k = \lfloor n / 3 \rfloor$ and $r = n - k$, so $k \ge 216 K^4 \ge 216$ and $2k \le r \le 2k + 2 \le k^2 / 2$. Each of the $r$ factors $k^2 - i$ ($0 \le i < r$) is at least $k^2 / 2$, whence $k^{2r} \le 2^r (k^2)! / (k^2 - r)!$. Retaining the single summand $k$ in $a(n) = \sum_{j = 1}^n \binom{n}{j} (a^{\star j} + \ell)^{\star j}(n - j)$ and noting that $r \le 3k$, $2k \le r$, and $n = k + r \le 2r$ gives
+
+\[
+2^r \, k! \, r! \, K^n \le 2^r \, k^k \, (3k)^r \, K^{2r} = (6 K^2)^r \, k^{k + r}.
+\]
+
+Since $2(r - k) \ge r$ (indeed $r \ge 2k$), squaring yields $(6 K^2)^{2r} k^{2(k + r)} = (36 K^4)^r k^{2k + 2r} \le k^r k^{2k + 2r} \le k^{4r}$ because $36 K^4 \le k$ and $2k + 3r \le 4r$. Taking positive square roots gives $2^r k! r! K^n \le k^{2r} \le 2^r (k^2)! / (k^2 - r)!$, and dividing by $2^r k! r!$ yields $R^n \le |R|^n \le K^n \le \binom{n}{k} (k^2)! / (n! (k^2 - r)!) \le a(n) / n!$.
+
+For the companion sequence $b(n)$ of A386644, non-negativity $b(n) \ge 0$ is immediate from $b(0) = 1$ and the recurrence $b(m) = \sum_{k = 1}^m \binom{m}{k} (b^{\star k} + x_{\mathrm{H}})^{\star k}(m - k)$ because $x_{\mathrm{H}}(j) = \delta_{j, 1} \ge 0$ and no logarithm appears.
+
+\section{Divided-Power Frobenius Lifting and Self-Modulus Congruences}\label{sec:s3}
+
+The first arithmetic key is that unit-normalized Hurwitz series obey a divided-power Frobenius congruence modulo arbitrary prime powers with \emph{no} growth in the modulus gap, in sharp contrast to ordinary polynomial rings where $(1 + x)^p \equiv 1 + x^p \pmod{p}$ leaves a nonvanishing $x^p$ term.
+
+\begin{lemma}[Hurwitz Frobenius lifting and finite-branch collapse]\label{lem:frob}
+Let $f \in \mathbb{Z}[[x]]_{\mathrm{H}}$ satisfy $f(0) = 1$, and let $p$ be a prime.
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+\item For every $e \ge 0$ and every $n \ge 0$, one has $f^{\star p^e}(n) \equiv \mathbf{1}(n) \pmod{p^e}$.
+\item For every $e \ge 1$ and every $n \ge 0$, one has $f^{\star (-1)}(n) \equiv f^{\star (p^e - 1)}(n) \pmod{p^e}$.
+\item For every $(c, u, P)$, every $e \ge 0$, and every $m \ge 0$, setting $B_r = a_{c,u,P}^{\star (cr)} + u \cdot \ell_{c,u,P} + P_{\mathrm{H}}$,
+\[
+a_{c,u,P}(m) \equiv \sum_{r = 0}^{p^e - 1} \sum_{\substack{0 \le k \le m \\ k \equiv r \pmod{p^e}}} \binom{m}{k} B_r^{\star r}(m - k) \pmod{p^e}.
+\]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Write $f = \mathbf{1} + h$ with $h(0) = 0$. Whenever $h(0) = 0$, the power $h^{\star k}(n)$ counts ordered $k$-block partitions of $[n]$ into nonempty blocks weighted by $h$, so $k! \mid h^{\star k}(n)$ in $\mathbb{Z}$ (since $h^{\star k}(n) = \sum_{n_1 + \dots + n_k = n, \, n_i \ge 1} \frac{n!}{\prod_{i = 1}^k n_i!} \prod_{i = 1}^k h(n_i)$ groups into free $S_k$-orbits on the block indices, or equivalently by induction using $\partial(h^{\star (k + 1)}) = (k + 1) (\partial h) \star h^{\star k}$). In particular, $p \mid p! \mid h^{\star p}(n)$ for every $n \ge 0$. Expanding $f^{\star p} = (\mathbf{1} + h)^{\star p} = \mathbf{1} + \sum_{k = 1}^{p - 1} \binom{p}{k} h^{\star k} + h^{\star p}$ and using $p \mid \binom{p}{k}$ for $1 \le k \le p - 1$ gives $f^{\star p} \equiv \mathbf{1} \pmod{p}$.
+
+For the induction step from $e \ge 1$ to $e + 1$, write $f^{\star p^e} = \mathbf{1} + p^e g$ with $g \in \mathbb{Z}[[x]]_{\mathrm{H}}$ and $g(0) = 0$. Then
+\[
+f^{\star p^{e + 1}} = (\mathbf{1} + p^e g)^{\star p} = \mathbf{1} + \sum_{k = 1}^{p - 1} \binom{p}{k} p^{ek} g^{\star k} + p^{ep} g^{\star p}.
+\]
+
+Every middle term has $p \cdot p^{ek} = p^{ek + 1}$ divisible by $p^{e + 1}$ since $k \ge 1$, while the final term carries $p^{ep}$ with $ep \ge 2e \ge e + 1$ since $p \ge 2$ and $e \ge 1$. This proves (1). Multiplying $f^{\star p^e} - \mathbf{1} \equiv 0 \pmod{p^e}$ by $f^{\star (-1)}$ gives $f^{\star (p^e - 1)} - f^{\star (-1)} \equiv 0 \pmod{p^e}$, proving (2).
+
+For (3), write any $0 \le k \le m$ as $k = p^e q + r$ with $0 \le r < p^e$. By (1), $a_{c,u,P}^{\star (ck)} = (a_{c,u,P}^{\star p^e})^{\star (cq)} \star a_{c,u,P}^{\star (cr)} \equiv a_{c,u,P}^{\star (cr)} \pmod{p^e}$, so $B_k \equiv B_r \pmod{p^e}$; since $B_r(0) = 1$, applying (1) again gives $B_k^{\star k} \equiv B_r^{\star (p^e q)} \star B_r^{\star r} \equiv B_r^{\star r} \pmod{p^e}$. Summing over $r \in \{0, \ldots, p^e - 1\}$ yields (3), where the index $r = 0$ covers $k = 0$ with $B_0^{\star 0}(m) = \mathbf{1}(m)$ and $k = p^e q > 0$ with $B_0^{\star 0}(m - k) = \mathbf{1}(m - k)$.
+\end{proof}
+
+Lemma~\ref{lem:frob}(1) also yields the universal self-modulus congruences of Theorem~\ref{thm:main}(2) for both the series and its Hurwitz logarithm.
+
+\begin{lemma}[Prime-power binomial-Frobenius divisibility]\label{lem:binom}
+Let $n \ge 1$ and $1 \le k \le n - 1$, and suppose an integer $b$ satisfies $p^d \mid b$ for every prime power $p^d \mid k$ with $d \ge 1$. Then $n \mid \binom{n}{k} b$.
+
+\end{lemma}
+
+\begin{proof}
+Let $p^e \parallel n$ with $e \ge 1$, write $n = p^e t$, and set $d = \min(e, v_p(k))$, so $k = p^d q$ with either $d = e$ or $p \nmid q$. In the first case $p^e \mid b$ by hypothesis. In the second case $p^d \mid b$ (trivially if $d = 0$, and by hypothesis if $d \ge 1$), while cancelling $p^d$ from $k \binom{p^e t}{k} = p^e t \binom{p^e t - 1}{k - 1}$ yields $q \binom{p^e t}{k} = p^{e - d} t \binom{p^e t - 1}{k - 1}$ with $\gcd(p^{e - d}, q) = 1$, hence $p^{e - d} \mid \binom{n}{k}$ and $p^e \mid \binom{n}{k} b$. Since this holds for every prime power $p^e \parallel n$, it follows that $n \mid \binom{n}{k} b$.
+\end{proof}
+
+\begin{proposition}[Universal Hurwitz Gauss congruence for the logarithm]\label{prop:log}
+If $f \in \mathbb{Z}[[x]]_{\mathrm{H}}$ satisfies $f(0) = 1$, $f(1) = 1$, and $f(n) \equiv 1 \pmod{n}$ for all $n \ge 1$, then $\log_{\mathrm{H}}(f)(n) \equiv 0 \pmod{n}$ for all $n \ge 1$.
+
+\end{proposition}
+
+\begin{proof}
+Set $L = \log_{\mathrm{H}}(f)$ and proceed by strong induction on $n \ge 1$. For $n = 1$, $L(1) = f(1) = 1$ is divisible by $1$. Assume $n \ge 2$ and that $m \mid L(m)$ holds for all $1 \le m < n$. Define the truncated integral sequence $g : \mathbb{N} \to \mathbb{Z}$ by $g(j) = L(j + 1) / (j + 1)$ for $j + 1 < n$ and $g(j) = 0$ otherwise; note that $g(0) = L(1) / 1 = 1$. The shifted Hurwitz sequence $\tilde{L}(0) = 0$, $\tilde{L}(m) = m g(m - 1)$ ($m \ge 1$) satisfies $\mathcal{E}(\tilde{L})(x) = x \mathcal{E}(g)(x)$ and agrees with $L(m)$ for all $0 \le m < n$. Therefore, for every $2 \le k \le n$, each summand of $L^{\star k}(n)$ involves only indices $m \le n - 1$ (because $L(0) = 0$), so
+\[
+\frac{L^{\star k}(n)}{k!} = \frac{\tilde{L}^{\star k}(n)}{k!} = \frac{n!}{k!} [x^n] \bigl(x^k \mathcal{E}(g)(x)^k\bigr) = \binom{n}{k} g^{\star k}(n - k) \in \mathbb{Z}.
+\]
+
+Equating coefficients of $x^n / n!$ in $\mathcal{E}(f) = \exp(\mathcal{E}(L))$ and noting that $k = 0$ vanishes while $k = n$ yields $\binom{n}{n} g^{\star n}(0) = g(0)^n = 1$, one obtains
+\[
+f(n) - 1 = L(n) + \sum_{k = 2}^{n - 1} \binom{n}{k} g^{\star k}(n - k).
+\]
+
+For each $2 \le k \le n - 1$, one has $n - k \ge 1$ and $g(0) = 1$, so Lemma~\ref{lem:frob}(1) implies $p^d \mid g^{\star k}(n - k)$ whenever $p^d \mid k$ ($d \ge 1$). Lemma~\ref{lem:binom} therefore yields $n \mid \binom{n}{k} g^{\star k}(n - k)$ for every $2 \le k \le n - 1$. Since $n \mid (f(n) - 1)$ by hypothesis, subtracting the sum gives $n \mid L(n)$.
+\end{proof}
+
+\emph{Proof of Theorem~\ref{thm:main}(2).} Fix $(c, u, P)$ and $m \ge 1$. In $a_{c,u,P}(m) = \sum_{k = 1}^m \binom{m}{k} B_k^{\star k}(m - k)$, the term $k = m$ equals $\binom{m}{m} B_m^{\star m}(0) = 1$. For each $1 \le k \le m - 1$, one has $B_k(0) = 1$ and $m - k \ge 1$, so Lemma~\ref{lem:frob}(1) gives $p^d \mid B_k^{\star k}(m - k)$ for every prime power $p^d \mid k$ ($d \ge 1$), and Lemma~\ref{lem:binom} gives $m \mid \binom{m}{k} B_k^{\star k}(m - k)$. Hence $m \mid (a_{c,u,P}(m) - 1)$ for all $m \ge 1$. Since $a_{c,u,P}(0) = a_{c,u,P}(1) = 1$, Proposition~\ref{prop:log} yields $m \mid \ell_{c,u,P}(m)$ for all $m \ge 1$.
+
+\section{The Graded $p$-Adic Binomial Hopf Coideal and Universal Periodicity}\label{sec:s4}
+
+\subsection{The polynomial Hopf-coideal identity}
+
+To prove that the graded filtration $\mathcal{F}_p$ is closed under Hurwitz multiplication, fix a prime $p$ and view a bivariate polynomial $U(X, Y) = \sum_{i, j} c_{i, j} X^i Y^j \in \mathbb{Z}[X, Y]$ as a shift operator acting on bivariate arrays $F : \mathbb{N} \times \mathbb{N} \to \mathbb{Z}$ via
+
+\[
+(U \bullet F)(x, y) = \sum_{i, j} c_{i, j} F(x + i, y + j).
+\]
+
+Polynomial multiplication corresponds to operator composition $(U V) \bullet F = U \bullet (V \bullet F)$, and
+
+\[
+\bigl((X + Y)^n \bullet F\bigr)(0, 0) = \sum_{k = 0}^{n} \binom{n}{k} F(k, n - k),
+\]
+
+so that when $F(a, b) = f(a) g(b)$, this evaluation is precisely $(f \star g)(n)$. For each $d \ge 1$, define the coordinate shift-difference polynomials
+
+\[
+\Delta_{X, d} = X^{p^{d + 1}} - X^{p^d}, \qquad \Delta_{Y, d} = Y^{p^{d + 1}} - Y^{p^d}.
+\]
+
+For $e \ge 1$ and total-degree bound $D \ge 0$, let $\mathcal{J}_{p, e}(D) \subseteq \mathbb{Z}[X, Y]_{\le D}$ denote the set of polynomials $U \in \mathbb{Z}[X, Y]$ of total degree at most $D$ admitting a decomposition
+
+\[
+U = p^e R + \sum_{d = 1}^{e} p^{e - d} \bigl(P_d \, \Delta_{X, d} + Q_d \, \Delta_{Y, d}\bigr)
+\]
+
+with $R \in \mathbb{Z}[X, Y]_{\le D}$ and $P_d, Q_d \in \mathbb{Z}[X, Y]_{\le D - p^{d + 1}}$ for all $1 \le d \le e$. Thus $\mathcal{J}_{p, e} = \bigcup_D \mathcal{J}_{p, e}(D)$ is the graded ideal $(p^e) + \sum_{d = 1}^e p^{e - d}(\Delta_{X, d}, \Delta_{Y, d})$ with explicit total-degree tracking (which is indispensable for the causal induction on $N$). It is clear that $\mathcal{J}_{p, e}(D)$ is closed under addition, $p \cdot \mathcal{J}_{p, e}(D) \subseteq \mathcal{J}_{p, e + 1}(D)$, and $G \cdot \mathcal{J}_{p, e}(D_2) \subseteq \mathcal{J}_{p, e}(D_1 + D_2)$ for any $G \in \mathbb{Z}[X, Y]_{\le D_1}$ whenever $D_2 \ge p^{e + 1}$.
+
+\begin{lemma}[$p$-th power lifting of $\mathcal{J}_{p, e}$]\label{lem:lift}
+For every prime $p$ and every $e \ge 1$, if $U \in \mathcal{J}_{p, e}(p^{e + 1})$, then $U^p \in \mathcal{J}_{p, e + 1}(p^{e + 2})$.
+
+\end{lemma}
+
+\begin{proof}
+First observe that if $A, B \in \mathcal{J}_{p, e}(D)$ ($D \ge p^{e + 1}$) satisfy $A^p, B^p \in \mathcal{J}_{p, e + 1}(pD)$, then $(A + B)^p = A^p + B^p + \sum_{j = 1}^{p - 1} \binom{p}{j} A^j B^{p - j} \in \mathcal{J}_{p, e + 1}(pD)$ because $p \mid \binom{p}{j}$ puts each cross term in $p \cdot \mathcal{J}_{p, e}(pD) \subseteq \mathcal{J}_{p, e + 1}(pD)$. Next check that $\Delta_{X, e}^p \in \mathcal{J}_{p, e + 1}(p^{e + 2})$ (and symmetrically for $\Delta_{Y, e}^p$). When $p = 2$, a direct identity gives
+\[
+(X^{2^{e + 1}} - X^{2^e})^2 = (X^{2^{e + 2}} - X^{2^{e + 1}}) - 2 X^{2^e} (X^{2^{e + 1}} - X^{2^e}) = \Delta_{X, e + 1} - 2 X^{2^e} \Delta_{X, e},
+\]
+
+with $\deg(X^{2^e}) = 2^e \le 2^{e + 2} - 2^{e + 1}$. When $p$ is odd, $(-1)^p = -1$, so
+\[
+(X^{p^{e + 1}} - X^{p^e})^p = \Delta_{X, e + 1} + \sum_{j = 1}^{p - 1} (-1)^{p - j} \binom{p}{j} \bigl(X^{j p^{e + 1} + (p - j) p^e} - X^{p^{e + 1}}\bigr).
+\]
+
+Here the identity $\sum_{j = 1}^{p - 1} (-1)^{p - j} \binom{p}{j} = (1 - 1)^p - 1 - (-1)^p = 0$ allows subtracting $X^{p^{e + 1}}$ inside each summand. For each $1 \le j \le p - 1$, setting $a = p^{e + 1} - p^e$, one has $j p^{e + 1} + (p - j) p^e = p^{e + 1} + j a$, giving the exact telescoping factorization
+\[
+X^{j p^{e + 1} + (p - j) p^e} - X^{p^{e + 1}} = \Delta_{X, e} \sum_{i = 0}^{j - 1} X^{(i + 1) a},
+\]
+
+since $X^{(i + 1) a} \Delta_{X, e} = X^{p^{e + 1} + (i + 1) a} - X^{p^{e + 1} + i a}$ and each cofactor monomial has degree $(i + 1) a \le (p - 1)(p^{e + 1} - p^e) < p^{e + 2} - p^{e + 1}$. Because $p \mid \binom{p}{j}$ for $1 \le j \le p - 1$, dividing $\binom{p}{j}$ by $p$ expresses the entire middle sum as $p H_X \Delta_{X, e}$ with $H_X \in \mathbb{Z}[X, Y]_{\le p^{e + 2} - p^{e + 1}}$, placing $\Delta_{X, e}^p$ in $\mathcal{J}_{p, e + 1}(p^{e + 2})$.
+
+Now decompose any $U \in \mathcal{J}_{p, e}(p^{e + 1})$ into the summands $p^e R$, $p^{e - d} P_d \Delta_{X, d}$, and $p^{e - d} Q_d \Delta_{Y, d}$ ($1 \le d \le e$), each in $\mathcal{J}_{p, e}(p^{e + 1})$. It suffices to verify that each summand's $p$-th power lies in $\mathcal{J}_{p, e + 1}(p^{e + 2})$:
+\begin{itemize}[leftmargin=1.8em]
+\item $(p^e R)^p = p^{ep} R^p$ has $ep \ge e + 1$ (since $e \ge 1, p \ge 2$) and $\deg(R^p) \le p^{e + 2}$.
+\item For $d = e$, $(P_e \Delta_{X, e})^p = P_e^p \Delta_{X, e}^p$ with $\deg(P_e) \le 0$, so this is a multiple of $\Delta_{X, e}^p \in \mathcal{J}_{p, e + 1}(p^{e + 2})$.
+\item For $1 \le d < e$, one has $p(e - d) \ge 2(e - d) \ge e + 1 - d$ because $e - d \ge 1$ and $p \ge 2$, so $(p^{e - d} P_d \Delta_{X, d})^p = p^{e + 1 - d} \bigl(p^{(p - 1)(e - d) - 1} P_d^p \Delta_{X, d}^{p - 1}\bigr) \Delta_{X, d}$, with cofactor degree $p \deg P_d + (p - 1) p^{d + 1} \le p(p^{e + 1} - p^{d + 1}) + (p - 1) p^{d + 1} = p^{e + 2} - p^{d + 1}$.
+\end{itemize}
+
+The $Y$-summands are identical. Iterating the two-term sum rule gives $U^p \in \mathcal{J}_{p, e + 1}(p^{e + 2})$.
+\end{proof}
+
+\begin{theorem}[Master Hopf-coideal congruence]\label{thm:hopf}
+For every prime $p$ and every $e \ge 1$, one has $(X + Y)^{p^{e + 1}} - (X + Y)^{p^e} \in \mathcal{J}_{p, e}(p^{e + 1})$. Consequently, for every integer $n \ge p^e$ and every array $F : \mathbb{N} \times \mathbb{N} \to \mathbb{Z}$, setting $T_e = p^e(p - 1)$, if $p^d \mid \bigl(F(a + p^{d + 1}, b) - F(a + p^d, b)\bigr)$ and $p^d \mid \bigl(F(a, b + p^{d + 1}) - F(a, b + p^d)\bigr)$ hold for all $1 \le d \le e$ and all $a, b \ge 0$ with $a + b \le n + T_e - p^{d + 1}$, then
+
+\[
+\sum_{k = 0}^{n + T_e} \binom{n + T_e}{k} F(k, n + T_e - k) \equiv \sum_{k = 0}^{n} \binom{n}{k} F(k, n - k) \pmod{p^e}.
+\]
+\end{theorem}
+
+\begin{proof}
+For $e = 1$, write $(X + Y)^p = X^p + Y^p + p R_1$ where $R_1 = \sum_{k = 1}^{p - 1} (\binom{p}{k} / p) X^k Y^{p - k} \in \mathbb{Z}[X, Y]_{\le p}$. Raising again to the $p$-th power gives
+\[
+(X + Y)^{p^2} = (X^p + Y^p + p R_1)^p = (X^p + Y^p)^p + \sum_{j = 1}^{p} \binom{p}{j} p^j R_1^j (X^p + Y^p)^{p - j}.
+\]
+
+Here $(X^p + Y^p)^p = X^{p^2} + Y^{p^2} + p R_1(X^p, Y^p)$, while every term $1 \le j \le p$ has $\binom{p}{j} p^j$ divisible by $p$ (in fact by $p^2$). Subtracting $(X + Y)^p = X^p + Y^p + p R_1$ yields
+\[
+(X + Y)^{p^2} - (X + Y)^p = \Delta_{X, 1} + \Delta_{Y, 1} + p R_2 \in \mathcal{J}_{p, 1}(p^2).
+\]
+
+Now suppose $U_e = (X + Y)^{p^{e + 1}} - (X + Y)^{p^e} \in \mathcal{J}_{p, e}(p^{e + 1})$ for some $e \ge 1$. Writing $(X + Y)^{p^{e + 1}} = U_e + (X + Y)^{p^e}$ and taking $p$-th powers gives
+\[
+U_{e + 1} = \bigl(U_e + (X + Y)^{p^e}\bigr)^p - (X + Y)^{p^{e + 1}} = U_e^p + \sum_{j = 1}^{p - 1} \binom{p}{j} U_e^j (X + Y)^{(p - j) p^e}.
+\]
+
+The first term lies in $\mathcal{J}_{p, e + 1}(p^{e + 2})$ by Lemma~\ref{lem:lift}, and for each $1 \le j \le p - 1$ one has $U_e^j (X + Y)^{(p - j) p^e} \in \mathcal{J}_{p, e}(p^{e + 2})$ (as $j p^{e + 1} + (p - j) p^e \le p^{e + 2}$) and $p \mid \binom{p}{j}$, placing each middle term in $p \cdot \mathcal{J}_{p, e}(p^{e + 2}) \subseteq \mathcal{J}_{p, e + 1}(p^{e + 2})$. Hence $U_{e + 1} \in \mathcal{J}_{p, e + 1}(p^{e + 2})$ by induction on $e$.
+
+For the consequence, write $n = r + p^e$ with $r \ge 0$, so $n + T_e = r + p^{e + 1}$. Multiplying $U_e$ by $(X + Y)^r$ puts $(X + Y)^{n + T_e} - (X + Y)^n \in \mathcal{J}_{p, e}(n + T_e)$. Evaluating the resulting decomposition on $F$ at $(0, 0)$ yields $p^e (R \bullet F)(0, 0)$ plus a sum over $1 \le d \le e$ of $p^{e - d}$ times integer linear combinations of $F(a + p^{d + 1}, b) - F(a + p^d, b)$ and $F(a, b + p^{d + 1}) - F(a, b + p^d)$ with $a + b \le n + T_e - p^{d + 1}$; each such difference is divisible by $p^d$, so each product is divisible by $p^{e - d} \cdot p^d = p^e$.
+\end{proof}
+
+\subsection{Subring closure, ungraded counterexample, and proof of Theorem~\ref{thm:main}}
+
+For each prime $p$ and cutoff $N \in \mathbb{N}$, define the *causal $p$-adic filtration* $\mathcal{F}_{p, N}$ to be the set of sequences $f : \mathbb{N} \to \mathbb{Z}$ such that $p^e \mid \bigl(f(n + T_e) - f(n)\bigr)$ for all $e \ge 1$ and $n \ge p^e$ satisfying $n + T_e \le N$, where $T_e = p^e(p - 1)$. Plainly $f \in \mathcal{F}_p$ holds if and only if $f \in \mathcal{F}_{p, N}$ for all $N \ge 0$.
+
+\emph{Proof of Theorem~\ref{thm:filtration}.} Let $f, g \in \mathcal{F}_{p, N}$, and fix $e \ge 1$ and $n \ge p^e$ with $n + T_e \le N$. Apply Theorem~\ref{thm:hopf} to $F(a, b) = f(a) g(b)$. For any $1 \le d \le e$ and $a + b \le n + T_e - p^{d + 1}$, observe that $a + p^{d + 1} = (a + p^d) + T_d \le n + T_e \le N$ and $a + p^d \ge p^d$, so $f \in \mathcal{F}_{p, N}$ gives $p^d \mid \bigl(f(a + p^{d + 1}) - f(a + p^d)\bigr)$, and therefore $p^d \mid \bigl(F(a + p^{d + 1}, b) - F(a + p^d, b)\bigr)$; symmetrically $p^d \mid \bigl(F(a, b + p^{d + 1}) - F(a, b + p^d)\bigr)$. Theorem~\ref{thm:hopf} yields $p^e \mid \bigl((f \star g)(n + T_e) - (f \star g)(n)\bigr)$, so $\mathcal{F}_{p, N}$ is closed under $\star$ (and hence under all powers $f^{\star k}$).
+
+Closure under $+$, scalar multiplication, and $\mathbf{1}$ (which vanishes for all $n \ge p^e \ge 2$) is immediate; and $f \in \mathcal{F}_{p, N + 1}$ implies $\partial f \in \mathcal{F}_{p, N}$ because $n \ge p^e$ implies $n + 1 \ge p^e$. For any polynomial $P(x) \in x \mathbb{Z}[x]$, each nonzero Hurwitz coefficient $P_{\mathrm{H}}(m)$ ($m \ge 1$) is an integer multiple of $m!$. Whenever $m \ge p^e$ ($e \ge 1$), the inequality $e \le p^{e - 1}$ implies $e p \le p^e \le m$, so $(e p)! \mid m!$ contains at least $e$ multiples of $p$ and hence $p^e \mid m! \mid P_{\mathrm{H}}(m)$; thus both $P_{\mathrm{H}}(n)$ and $P_{\mathrm{H}}(n + T_e)$ are divisible by $p^e$, giving $P_{\mathrm{H}} \in \mathcal{F}_p$. If $f \in \mathcal{F}_{p, N}$ has $f(0) = 1$, then for any $e \ge 1$ and $n + T_e \le N$, Lemma~\ref{lem:frob}(2) reduces $f^{\star (-1)} \bmod p^e$ to $f^{\star (p^e - 1)} \in \mathcal{F}_{p, N}$, giving $f^{\star (-1)} \in \mathcal{F}_{p, N}$. Finally, suppose $f \in \mathcal{F}_p$ satisfies $f(0) = f(1) = 1$ and $n \mid (f(n) - 1)$ for all $n \ge 1$, and fix $e \ge 1$ and $n \ge p^e$. If $n \ge p^e + 1$, write $n = m + 1$ with $m \ge p^e$; since $\partial f \in \mathcal{F}_p$ and $f^{\star (-1)} \in \mathcal{F}_p$, the product $h = (\partial f) \star f^{\star (-1)}$ lies in $\mathcal{F}_p$, so $\log_{\mathrm{H}}(f)(n + T_e) - \log_{\mathrm{H}}(f)(n) = h(m + T_e) - h(m) \equiv 0 \pmod{p^e}$. At the sole boundary point $n = p^e$, where $n + T_e = p^{e + 1}$, Proposition~\ref{prop:log} yields $p^e \mid \log_{\mathrm{H}}(f)(p^e)$ and $p^{e + 1} \mid \log_{\mathrm{H}}(f)(p^{e + 1})$, hence $\log_{\mathrm{H}}(f)(p^{e + 1}) - \log_{\mathrm{H}}(f)(p^e) \equiv 0 \pmod{p^e}$. (The self-modulus hypothesis at $n = p^e$ is genuinely needed: for instance, $f = \mathbf{1} + x_{\mathrm{H}}$ lies in $\mathcal{F}_2$ and has $f(0) = f(1) = 1$, but fails $2 \mid (f(2) - 1)$, and $\log_{\mathrm{H}}(f)(n) = (-1)^{n - 1}(n - 1)!$ satisfies $\log_{\mathrm{H}}(f)(4) - \log_{\mathrm{H}}(f)(2) = -6 - (-1) = -5 \not\equiv 0 \pmod{2}$.)
+
+To establish Part (2) of Theorem~\ref{thm:filtration} for an arbitrary prime $p$, set $T = p^2(p - 1)$, $F(n) = \mathbf{1}_{n \equiv 0 \pmod{T}}$, and $G(n) = \mathbf{1}_{n \equiv p^2 \pmod{T}}$. Both $F$ and $G$ are strictly periodic of period $T$ on all of $\mathbb{N}$. At $n = p^2$, the only index $0 \le k \le p^2$ with $F(k) = 1$ is $k = 0$ (since $T = p^2(p - 1) \ge p^2$, with equality only when $p = 2$, where $k = p^2 = 4$ gives $G(0) = 0$), so $(F \star G)(p^2) = \binom{p^2}{0} \cdot 1 \cdot 1 = 1$. At $n = p^2 + T = p^3$, one has $0 < T < p^3 < 2T$ when $p \ge 3$ (so $k \in \{0, T\}$, giving $(F \star G)(p^3) = \binom{p^3}{0} + \binom{p^3}{T} = 1 + \binom{p^3}{p^2}$), and when $p = 2$ one has $T = 4$ and $p^3 = 8 = 2T$ (so $k \in \{0, 4, 8\}$, where $k = 8$ gives $G(0) = 0$, again yielding $(F \star G)(8) = \binom{8}{0} + \binom{8}{4} = 1 + \binom{p^3}{p^2}$). Thus for \emph{every} prime $p$,
+
+\[
+(F \star G)(p^2 + T) - (F \star G)(p^2) = \binom{p^3}{p^2}.
+\]
+
+Now $p^2 \binom{p^3}{p^2} = p^3 \binom{p^3 - 1}{p^2 - 1}$, so $\binom{p^3}{p^2} = p \binom{p^3 - 1}{p^2 - 1}$. For each $1 \le j \le p^2 - 1$, writing $j = p^v q$ with $p \nmid q$ (so $v \in \{0, 1\}$), one has $v_p(p^3 - j) = v = v_p(j)$, so the recursive relation $j \binom{p^3 - 1}{j} = (p^3 - j) \binom{p^3 - 1}{j - 1}$ shows by induction on $j$ that $p \nmid \binom{p^3 - 1}{j}$ for all $0 \le j \le p^2 - 1$. In particular, $p \nmid \binom{p^3 - 1}{p^2 - 1}$, hence $p^2 \nmid \binom{p^3}{p^2}$. (There is no contradiction with Theorem~\ref{thm:hopf} because $G$ violates the lower-level congruence $d = 1$: for every prime $p$, one has $G(p^2) = 1$ and $G(p) = 0$, so $G(p^2) - G(p) = 1 \not\equiv 0 \pmod{p}$.)
+
+\emph{Proof of Theorem~\ref{thm:main}(3) and (4).} Fix $(c, u, P)$ and a prime $p$, and write $a = a_{c,u,P}$, $\ell = \ell_{c,u,P}$. One shows by strong induction on $N \ge 0$ that both $a$ and $\ell$ belong to $\mathcal{F}_{p, N}$. For $N = 0$ the condition is vacuous. Assume $a, \ell \in \mathcal{F}_{p, N}$, and let $e \ge 1$ and $n \ge p^e$ satisfy $n + T_e = N + 1$.
+
+First consider $a(n + T_e) - a(n)$. For each $k, b \in \mathbb{N}$, define the bivariate kernel $F_e(k, b) = B_{k \bmod p^e}^{\star (k \bmod p^e)}(b)$, where $B_r = a^{\star (cr)} + u \cdot \ell + P_{\mathrm{H}}$. Grouping indices by $r = k \bmod p^e$, Lemma~\ref{lem:frob}(3) gives
+
+\[
+a(m) \equiv \sum_{k = 0}^{m} \binom{m}{k} F_e(k, m - k) \pmod{p^e}
+\]
+
+for every $m \ge 0$. Moreover, for every $1 \le d \le e$, since $p^d \mid p^e$, the residue $(k + p^d) \bmod p^e$ is congruent to $k \bmod p^e$ modulo $p^d$, so Lemma~\ref{lem:frob}(1) yields $F_e(k + p^d, b) \equiv F_e(k, b) \pmod{p^d}$ for all $k, b \ge 0$. Because $p^{d + 1} - p^d = p^d(p - 1)$ is a multiple of $p^d$, iterating this congruence $p - 1$ times yields
+
+\[
+F_e(k + p^{d + 1}, b) - F_e(k, b) \equiv 0 \equiv F_e(k + p^d, b) - F_e(k, b) \pmod{p^d},
+\]
+
+so the first hypothesis $p^d \mid \bigl(F_e(k + p^{d + 1}, b) - F_e(k + p^d, b)\bigr)$ of Theorem~\ref{thm:hopf} holds for \emph{every} $k \ge 0$ (even $k = 0$). For the second hypothesis, fix $1 \le d \le e$ and $k, b \ge 0$ with $k + b \le n + T_e - p^{d + 1} = N + 1 - p^{d + 1}$. By the induction hypothesis $a, \ell \in \mathcal{F}_{p, N}$ and closure of $\mathcal{F}_{p, N}$ under $\mathbf{1}, +, u \cdot, \star$, powers, and $P_{\mathrm{H}}$, every branch $W_r = B_r^{\star r}$ belongs to $\mathcal{F}_{p, N}$. Therefore:
+
+- If $k \ge 1$, then $b + p^{d + 1} \le N + 1 - k \le N$, so $W_{k \bmod p^e} \in \mathcal{F}_{p, N}$ immediately implies $p^d \mid \bigl(F_e(k, b + p^{d + 1}) - F_e(k, b + p^d)\bigr)$.
+
+- If $k = 0$, then $k \bmod p^e = 0$ and $F_e(0, m) = \mathbf{1}(m)$, which vanishes at both $b + p^{d + 1} \ge 2$ and $b + p^d \ge 2$.
+
+Thus every hypothesis of Theorem~\ref{thm:hopf} holds strictly inside degree $N$, yielding $p^e \mid \bigl(a(n + T_e) - a(n)\bigr)$ and promoting $a$ to $\mathcal{F}_{p, N + 1}$.
+
+Second, consider $\ell(n + T_e) - \ell(n)$ with $n + T_e = N + 1$ and $n \ge p^e$. If $n = p^e$, then $n + T_e = p^{e + 1}$, and Theorem~\ref{thm:main}(2) already gives $p^e \mid \ell(p^e)$ and $p^{e + 1} \mid \ell(p^{e + 1})$, hence $p^e \mid \bigl(\ell(p^{e + 1}) - \ell(p^e)\bigr)$. If $n \ge p^e + 1$, write $n = m + 1$ with $m \ge p^e$ and $m + T_e = N$. Since $a \in \mathcal{F}_{p, N + 1}$, it follows that $\partial a \in \mathcal{F}_{p, N}$ and $a^{\star (-1)} \in \mathcal{F}_{p, N}$ (as $a(0) = 1$), so $(\partial a) \star a^{\star (-1)} \in \mathcal{F}_{p, N}$, giving $p^e \mid \bigl(\ell(m + 1 + T_e) - \ell(m + 1)\bigr)$. This promotes $\ell$ to $\mathcal{F}_{p, N + 1}$, completing the induction and proving Part (3).
+
+For Part (4), let $M \ge 1$. Each prime divisor $p \mid M$ has $p^{v_p(M)}(p - 1) \ge 1$ and $p^{v_p(M)} \mid M$, so $T(M) \ge 1$ and $N(M) \le M$. For any $n \ge N(M)$ and any prime power $p^e \parallel M$ ($e \ge 1$), one has $n \ge p^e$ and $T(M) = q \cdot p^e(p - 1)$ for some $q \ge 1$; iterating Part (3) $q$ times yields $p^e \mid \bigl(a(n + T(M)) - a(n)\bigr)$ and $p^e \mid \bigl(\ell(n + T(M)) - \ell(n)\bigr)$. Since pairwise coprime prime powers $p^e \parallel M$ have product $M$, the congruences hold modulo $M$.
+
+\section{Sharp Congruences for OEIS A386645, OEIS A386644, and $2$-Adic Halving}\label{sec:s5}
+
+To evaluate $a(n)$, $\ell(n)$, and $b(n)$ modulo a fixed integer $M \ge 1$ up to any finite cutoff $N_0$, define prefix lists of length $k$ reduced modulo $M$ and perform each step via the degree-$k$ Hurwitz recurrence and the logarithm recurrence (with exact integer evaluation obtained at $M = 0$, since $s \bmod 0 = s$ in integer arithmetic). Table~\ref{tab:initial} records the first ten exact terms of $a(n)$, $\ell(n)$, and $b(n)$ alongside their residues modulo $6$ and $8$; notice the self-modulus congruences $n \mid (a(n) - 1)$, $n \mid \ell(n)$, and $n \mid (b(n) - 1)$ at every $n \ge 1$.
+
+\begin{table}[htbp]
+\centering
+\caption{Exact values and modulo-$6$ and modulo-$8$ residues of $a(n)$, $\ell(n)$, and $b(n)$ for $0 \le n \le 9$.}
+\label{tab:initial}
+\small
+\setlength{\tabcolsep}{3.8pt}
+\begin{tabular}{@{}rrrrcccccc@{}}
+\toprule
+$n$ & $a(n)$ & $\ell(n)$ & $b(n)$ & $a \bmod 6$ & $\ell \bmod 6$ & $b \bmod 6$ & $a \bmod 8$ & $\ell \bmod 8$ & $b \bmod 8$ \\
+\midrule
+$0$ & $1$ & $0$ & $1$ & $1$ & $0$ & $1$ & $1$ & $0$ & $1$ \\
+$1$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ & $1$ \\
+$2$ & $5$ & $4$ & $5$ & $5$ & $4$ & $5$ & $5$ & $4$ & $5$ \\
+$3$ & $46$ & $33$ & $34$ & $4$ & $3$ & $4$ & $6$ & $1$ & $2$ \\
+$4$ & $665$ & $460$ & $437$ & $5$ & $4$ & $5$ & $1$ & $4$ & $5$ \\
+$5$ & $13416$ & $9185$ & $7996$ & $0$ & $5$ & $4$ & $0$ & $1$ & $4$ \\
+$6$ & $350227$ & $239406$ & $191497$ & $1$ & $0$ & $1$ & $3$ & $6$ & $1$ \\
+$7$ & $11254300$ & $7704403$ & $5679178$ & $4$ & $1$ & $4$ & $4$ & $3$ & $2$ \\
+$8$ & $430093617$ & $295172872$ & $200959929$ & $3$ & $4$ & $3$ & $1$ & $0$ & $1$ \\
+$9$ & $19067201056$ & $13123492929$ & $8269303384$ & $4$ & $3$ & $4$ & $0$ & $1$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\emph{Proof of Theorem~\ref{thm:oeis}.} Apply Theorem~\ref{thm:main}(3) at the prime powers $2^1$, $3^1$, $2^2$, and $2^3$:
+
+1. *Modulo $2$ ($p = 2, e = 1$, period $T_1 = 2$, threshold $n \ge 2$).* From Table~\ref{tab:initial}, $(a(2), a(3)) \equiv (1, 0) \pmod{2}$ and $(\ell(2), \ell(3)) \equiv (0, 1) \pmod{2}$. Periodicity of step $2$ for $n \ge 2$ gives $a(n) \equiv 1 - (n \bmod 2) \pmod{2}$ for all $n \ne 1$ (with sole exception $a(1) = 1 \equiv 1$), and $\ell(n) \equiv n \pmod{2}$ for all $n \ge 0$ with no exceptions. Similarly, $(b(2), b(3)) \equiv (1, 0) \pmod{2}$ gives $b(n) \equiv 1 - (n \bmod 2) \pmod{2}$ for all $n \ne 1$.
+
+2. *Modulo $3$ ($p = 3, e = 1$, period $T_1 = 6$, threshold $n \ge 3$).* From Table~\ref{tab:initial}, the window $3 \le n \le 8$ satisfies $(a(3), \ldots, a(8)) \equiv (1, 2, 0, 1, 1, 0) \pmod{3}$, which is $[1, 1, 0, 1, 2, 0][n \bmod 6]$; checking $n = 0, 1, 2$ shows agreement at $n = 0, 1$ and the sole exception $a(2) = 5 \equiv 2 \ne 0 \pmod{3}$. For $\ell(n)$, the window $3 \le n \le 8$ satisfies $(\ell(3), \ldots, \ell(8)) \equiv (0, 1, 2, 0, 1, 1) \pmod{3}$, which is $[0, 1, 1, 0, 1, 2][n \bmod 6]$, and checking $n = 0, 1, 2$ shows agreement everywhere. For $b(n)$, the window $3 \le n \le 8$ satisfies $(b(3), \ldots, b(8)) \equiv (1, 2, 1, 1, 1, 0) \pmod{3}$, matching $[1, 1, 0, 1, 2, 1][n \bmod 6]$ for all $n \ne 2$ (with $b(2) = 5 \equiv 2 \ne 0 \pmod{3}$).
+
+3. *Modulo $6$ (Chinese Remainder Theorem on $2$ and $3$, $T(6) = 6$, $N(6) = 3$).* Recombining the residues modulo $2$ and $3$ yields $a(n) \equiv [1, 4, 3, 4, 5, 0][n \bmod 6] \pmod{6}$ for all $n \notin \{1, 2\}$, while $a(1) \bmod 6 = 1 \ne 4$ and $a(2) \bmod 6 = 5 \ne 3$; in particular, this holds for all $n > 6$, proving Paul D. Hanna's conjecture for A386645. Likewise, $\ell(n) \equiv [0, 1, 4, 3, 4, 5][n \bmod 6] \pmod{6}$ for all $n \ge 0$ without exception. Observing that $[0, 1, 4, 3, 4, 5][(n + 1) \bmod 6] = [1, 4, 3, 4, 5, 0][n \bmod 6]$ immediately gives $a(n) \equiv \ell(n + 1) \pmod{6}$ if and only if $n \notin \{1, 2\}$. If $T \ge 1$ satisfies $a(n + T) \equiv a(n) \pmod{6}$ for all $n \ge N$, pick $m \ge \max(N, 3)$ with $m \equiv 0 \pmod{6}$; then $a(m + 5 + T) \equiv a(m + 5) \equiv 0 \pmod{6}$, and since $0$ occurs exclusively at index $5$ in $[1, 4, 3, 4, 5, 0]$, it follows that $m + 5 + T \equiv 5 \pmod{6}$, so $6 \mid T$. For A386644, recombining modulo $2$ and $3$ yields $b(n) \equiv [1, 4, 3, 4, 5, 4][n \bmod 6] \pmod{6}$ if and only if $n \notin \{1, 2\}$ (since $b(1) \bmod 6 = 1 \ne 4$ and $b(2) \bmod 6 = 5 \ne 3$), while uniqueness and all-modulus periodicity follow from Theorem~\ref{thm:main} and $b(n) \ge 0$.
+
+4. *Modulo $4$ and modulo $8$ ($p = 2$, $e \in \{2, 3\}$).* At $e = 3$, Theorem~\ref{thm:main}(3) gives period $T_3 = 8$ for all $n \ge 8$. Computing the modular recurrence for $0 \le n \le 15$ gives, on the full period window $8 \le n \le 15$,
+
+\[
+(a(8), \ldots, a(15)) \equiv (1, 0, 3, 4, 1, 0, 3, 4) \pmod{8},
+\]
+
+\[
+(\ell(8), \ldots, \ell(15)) \equiv (0, 1, 2, 3, 4, 1, 6, 3) \pmod{8},
+\]
+
+\[
+(b(8), \ldots, b(15)) \equiv (1, 0, 5, 6, 5, 4, 1, 2) \pmod{8}.
+\]
+
+The two halves of $(1, 0, 3, 4, 1, 0, 3, 4)$ coincide, so $a(n) \equiv [1, 0, 3, 4][n \bmod 4] \pmod{8}$ for all $n \ge 8$; comparing with $0 \le n \le 7$ in Table~\ref{tab:initial} confirms agreement for $n \in \{0, 4, 5, 6, 7\}$ and failure precisely at $n \in \{1, 2, 3\}$ (and reducing modulo $4$ gives $a(n) \equiv [1, 0, 3, 0][n \bmod 4] \pmod{4}$ if and only if $n \notin \{1, 2, 3\}$). For $\ell(n) \bmod 8$, comparing Table~\ref{tab:initial} with $[0, 1, 2, 3, 4, 1, 6, 3][n \bmod 8]$ confirms agreement at $n \in \{0, 1, 4, 5, 6, 7\}$ and failure precisely at $n \in \{2, 3\}$; for any $N$, taking $n = 8(N + 1) \ge \max(N, 8)$ gives $\ell(n) \equiv 0 \not\equiv 4 \equiv \ell(n + 4) \pmod{8}$, ruling out eventual period $4$. For $b(n) \bmod 8$, comparing Table~\ref{tab:initial} with $[1, 0, 5, 6, 5, 4, 1, 2][n \bmod 8]$ confirms agreement at $n \in \{0, 2, 4, 5, 6, 7\}$ and failure precisely at $n \in \{1, 3\}$; taking $n = 8(N + 1)$ gives $b(n) \equiv 1 \not\equiv 5 \equiv b(n + 4) \pmod{8}$, again ruling out eventual period $4$.
+
+Table~\ref{tab:moduli} summarizes the universal bounds $(T(M), N(M))$, exact minimal eventual periods, canonical repeating cycles (indexed by $n$ modulo the minimal period), and complete exception sets across small prime-power and composite moduli. All rows for $M \in \{2, 3, 4, 6, 8\}$ are formally proved in Theorem~\ref{thm:oeis}, while for $M \in \{5, 9, 12\}$ eventual periodicity with period $T(M)$ for $n \ge N(M)$ holds unconditionally by Theorem~\ref{thm:main}(4) and the minimal periods and exception sets are deduced from finite modular computation up to $N(M) + T(M)$. In particular, every odd prime-power row $M \in \{3, 5, 9\}$ achieves the full period $T(M) = p^e(p - 1)$ on all three sequences. Separate modular computation for $M = 2^e$ with $4 \le e \le 7$ indicates that $a(n) \bmod 2^e$ continues to have minimal eventual period $2^{e - 1}$ (for instance $[1, 0, 3, 12, 9, 0, 3, 12]$ modulo $16$); determining whether $a(n) \bmod 2^e$ has period $2^{e - 1}$ for all $e \ge 3$ is an inviting question for further investigation.
+
+\begin{table}[htbp]
+\centering
+\caption{Universal parameters $(T(M), N(M))$, minimal eventual periods of $(a, \ell, b)$, repeating cycles of $a(n) \bmod M$, and complete exception sets across small moduli $M$.}
+\label{tab:moduli}
+\footnotesize
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{@{}rrrcp{1.62in}lll@{}}
+\toprule
+$M$ & $T(M)$ & $N(M)$ & Min.\ per. & Cycle of $a(n) \bmod M$ & Exc.\ $a$ & Exc.\ $\ell$ & Exc.\ $b$ \\
+\midrule
+$2$ & $2$ & $2$ & $(2, 2, 2)$ & $[1, 0]$ & $\{1\}$ & $\emptyset$ & $\{1\}$ \\
+$3$ & $6$ & $3$ & $(6, 6, 6)$ & $[1, 1, 0, 1, 2, 0]$ & $\{2\}$ & $\emptyset$ & $\{2\}$ \\
+$4$ & $4$ & $4$ & $(4, 4, 4)$ & $[1, 0, 3, 0]$ & $\{1, 2, 3\}$ & $\{2, 3\}$ & $\{1\}$ \\
+$5$ & $20$ & $5$ & $(20, 20, 20)$ & length $20$, full $T(5)$ & $\{2, 3, 4\}$ & $\{3\}$ & $\{2, 3, 4\}$ \\
+$6$ & $6$ & $3$ & $(6, 6, 6)$ & $[1, 4, 3, 4, 5, 0]$ & $\{1, 2\}$ & $\emptyset$ & $\{1, 2\}$ \\
+$8$ & $8$ & $8$ & $(4, 8, 8)$ & $[1, 0, 3, 4]$ & $\{1, 2, 3\}$ & $\{2, 3\}$ & $\{1, 3\}$ \\
+$9$ & $18$ & $9$ & $(18, 18, 18)$ & length $18$, full $T(9)$ & $\{2, 3, 5\}$ & $\{4\}$ & $\{2, 3, 4\}$ \\
+$12$ & $12$ & $4$ & $(12, 12, 12)$ & $[1, 4, 3, 4, 5, 0, 7, 4, 9, 4, 11, 0]$ & $\{1, 2, 3\}$ & $\{2, 3\}$ & $\{1, 2\}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Formal Verification in Lean 4}\label{sec:lean}
+
+All definitions and theorems of this paper have been formally verified from first principles in Lean~4 against Mathlib using the single import \texttt{Mathlib.RingTheory.PowerSeries.Log}, in \texttt{OeisA386645.lean} within namespace \texttt{OeisA386645}. Every exported theorem depends strictly on the standard foundational axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, with zero unproven assumptions or reflection extensions. The public definitions and theorems are organized as follows:
+
+\begin{itemize}[leftmargin=1.8em]
+\item Hurwitz series operations and generating-function maps: \leandecl{hurwitzOne} (\texttt{\#L51}), \leandecl{hurwitzAdd} (\texttt{\#L56}), \leandecl{hurwitzSmul} (\texttt{\#L59}), \leandecl{hurwitzDeriv} (\texttt{\#L62}), \leandecl{hurwitzMul} (\texttt{\#L66}), \leandecl{hurwitzPow} (\texttt{\#L70}), \leandecl{hurwitzInvPrefix} (\texttt{\#L75}), \leandecl{hurwitzInv} (\texttt{\#L83}), \leandecl{hurwitzLog} (\texttt{\#L86}), \leandecl{polyHurwitz} (\texttt{\#L91}), \leandecl{polyPowerSeries} (\texttt{\#L95}), \leandecl{intEgf} (\texttt{\#L99}), and \leandecl{natEgf} (\texttt{\#L103}).
+\item Generalized recursion, predicates, and canonical sequences: \leandecl{genHannaPrefix} (\texttt{\#L107}), \leandecl{genHannaSeq} (\texttt{\#L122}), \leandecl{genHannaLog} (\texttt{\#L126}), \leandecl{IsGenHannaEgf} (\texttt{\#L131}), \leandecl{IsA386645Egf} (\texttt{\#L141}), \leandecl{IsA386644Egf} (\texttt{\#L149}), \leandecl{a386645} (\texttt{\#L157}), \leandecl{a386645Log} (\texttt{\#L160}), and \leandecl{a386644} (\texttt{\#L163}).
+\item Existence, uniqueness, and the exponential reformulation: \leandecl{existsUnique\_genHannaEgf} (\texttt{\#L757}) and \leandecl{isA386645Egf\_iff\_expFormula} (\texttt{\#L815}), formalizing Theorem~\ref{thm:main}(1) and Proposition~\ref{prop:exp}.
+\item Combinatorial species, positivity, and divergence: \leandecl{existsUnique\_a386645\_seq} (\texttt{\#L2359}) and \leandecl{a386645\_positivity\_and\_growth} (\texttt{\#L2476}), formalizing Theorem~\ref{thm:comb} via labeled fiber configurations, including existence and uniqueness over $\mathbb{N}$, strict positivity, the lower growth inequality, and divergence beyond every rational radius $R$.
+\item Divided-power Frobenius lifting and self-modulus congruences: \leandecl{hurwitzPow\_prime\_pow\_cong\_one} (\texttt{\#L2862}), \leandecl{genHanna\_finite\_branch\_reduction} (\texttt{\#L3089}), \leandecl{hurwitzLog\_dvd\_of\_cong\_one} (\texttt{\#L3219}), and \leandecl{genHanna\_self\_modulus\_congruences} (\texttt{\#L3392}), formalizing Lemma~\ref{lem:frob}, Lemma~\ref{lem:binom} (proved en route to the logarithm congruence), Proposition~\ref{prop:log}, and Theorem~\ref{thm:main}(2).
+\item Graded $p$-adic Hopf-coideal and subring closure: \leandecl{binomial\_hopf\_coideal\_congruence} (\texttt{\#L4822}), the filtration predicate \leandecl{InPadicHurwitzFiltration} (\texttt{\#L4916}), \leandecl{hurwitz\_padic\_filtration\_subring} (\texttt{\#L5026}), and \leandecl{genHanna\_prime\_pow\_periodic} (\texttt{\#L5046}), formalizing Lemma~\ref{lem:lift}, Theorem~\ref{thm:hopf}, unital subring and polynomial closure of $\mathcal{F}_p$ in Theorem~\ref{thm:filtration}(1) (together with causal shift, inversion, and logarithm transport), and Theorem~\ref{thm:main}(3).
+\item Arbitrary moduli and the ungraded counterexample: \leandecl{primePowPart} (\texttt{\#L5138}), period \leandecl{universalPeriod} (\texttt{\#L5142}), threshold \leandecl{universalThreshold} (\texttt{\#L5147}), \leandecl{genHanna\_all\_moduli\_periodic} (\texttt{\#L5178}), \leandecl{a386645\_universal\_congruences} (\texttt{\#L5243}), and \leandecl{single\_level\_not\_hurwitz\_closed} (\texttt{\#L5275}), formalizing Theorem~\ref{thm:main}(4), its specialization to A386645, and Theorem~\ref{thm:filtration}(2) for every prime $p$.
+\item Initial values and sharp resolutions for A386645 and A386644: \leandecl{a386645\_initial\_values} (\texttt{\#L5864}), \leandecl{a386645\_mod2\_and\_mod3} (\texttt{\#L5899}), \leandecl{a386645\_mod6\_sharp} (\texttt{\#L5968}), \leandecl{a386644\_resolution} (\texttt{\#L6045}), \leandecl{a386645\_two\_adic\_halving\_and\_sharpness} (\texttt{\#L6136}), and \leandecl{oeis\_a386645} (\texttt{\#L6281}), formalizing the initial terms for $0 \le n \le 7$, Theorem~\ref{thm:oeis}(1)--(4), and the direct resolution of the conjecture of OEIS A386645.
+\end{itemize}
+
+\begin{thebibliography}{99}
+
+\bibitem{car55}
+L.~Carlitz, \emph{Congruences for generalized Bell and Stirling numbers}, Duke Math.\ J.\ \textbf{22} (1955), no.~2, 193--205. \url{https://doi.org/10.1215/S0012-7094-55-02220-1}
+
+\bibitem{ges82}
+I.~Gessel, \emph{Some congruences for Ap\'ery numbers}, J.\ Number Theory \textbf{14} (1982), no.~3, 362--368. \url{https://doi.org/10.1016/0022-314X(82)90071-3}
+
+\bibitem{ges83}
+I.~M.~Gessel, \emph{Some congruences for generalized Euler numbers}, Canad.\ J.\ Math.\ \textbf{35} (1983), no.~4, 687--709. \url{https://doi.org/10.4153/CJM-1983-039-5}
+
+\bibitem{ges03}
+I.~M.~Gessel, \emph{Applications of the classical umbral calculus}, Algebra Universalis \textbf{49} (2003), no.~4, 397--434. \url{https://doi.org/10.1007/s00012-003-1813-5}
+
+\bibitem{han08}
+Paul~D.~Hanna, \emph{Entry A136516 in The On-Line Encyclopedia of Integer Sequences}, 2008. \url{https://oeis.org/A136516}
+
+\bibitem{han09}
+Paul~D.~Hanna, \emph{Entry A155806 in The On-Line Encyclopedia of Integer Sequences}, 2009. \url{https://oeis.org/A155806}
+
+\bibitem{han25a}
+Paul~D.~Hanna, \emph{Entry A386644 in The On-Line Encyclopedia of Integer Sequences}, 2025. \url{https://oeis.org/A386644}
+
+\bibitem{han25b}
+Paul~D.~Hanna, \emph{Entry A386645 in The On-Line Encyclopedia of Integer Sequences}, 2025. \url{https://oeis.org/A386645}
+
+\bibitem{hur98}
+A.~Hurwitz, \emph{Ueber die Entwickelungscoefficienten der lemniscatischen Functionen}, Math.\ Ann.\ \textbf{51} (1898), no.~2, 196--226. \url{https://doi.org/10.1007/BF01453637}
+
+\bibitem{kei97}
+W.~F.~Keigher, \emph{On the ring of Hurwitz series}, Comm.\ Algebra \textbf{25} (1997), no.~6, 1845--1859. \url{https://doi.org/10.1080/00927879708825957}
+
+\bibitem{sny82}
+C.~Snyder, \emph{Kummer congruences for the coefficients of Hurwitz series}, Acta Arith.\ \textbf{40} (1982), no.~2, 175--191. \url{https://doi.org/10.4064/aa-40-2-175-191}
+
+\bibitem{ste61}
+H.~Stevens, \emph{Generalized Kummer congruences for products of sequences}, Duke Math.\ J.\ \textbf{28} (1961), no.~1, 25--38. \url{https://doi.org/10.1215/S0012-7094-61-02803-4}
+
+\end{thebibliography}
+
+\end{document}
