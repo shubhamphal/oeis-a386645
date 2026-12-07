@@ -436,7 +436,7 @@ private theorem hurwitzDeriv_pow (f : ℕ → ℤ) :
             push_cast; ring
 
 private theorem intEgf_deriv (f : ℕ → ℤ) :
-    PowerSeries.derivative ℚ (intEgf f) = intEgf (hurwitzDeriv f) := by
+    (PowerSeries.derivative (R := ℚ)) (intEgf f) = intEgf (hurwitzDeriv f) := by
   ext n
   rw [PowerSeries.coeff_derivative, coeff_intEgf, coeff_intEgf, hurwitzDeriv, Nat.factorial_succ]
   have hfn : (Nat.factorial n : ℚ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero n)
@@ -449,7 +449,7 @@ private theorem intEgf_poly (P : List ℤ) : intEgf (polyHurwitz P) = polyPowerS
   rw [coeff_intEgf, polyPowerSeries, map_sum]
   cases n with
   | zero =>
-    simp [polyHurwitz, PowerSeries.coeff_zero_eq_constantCoeff]
+    simp [polyHurwitz]
   | succ m =>
     have hfn : (Nat.factorial (m + 1) : ℚ) ≠ 0 :=
       Nat.cast_ne_zero.mpr (Nat.factorial_ne_zero (m + 1))
@@ -469,8 +469,8 @@ private theorem intEgf_poly (P : List ℤ) : intEgf (polyHurwitz P) = polyPowerS
       rw [if_neg (by omega), mul_zero]
 
 private theorem one_add_X_mul_derivative_log :
-    (1 + PowerSeries.X : PowerSeries ℚ) * PowerSeries.derivative ℚ (PowerSeries.log ℚ) = 1 := by
-  have hgeom : PowerSeries.derivative ℚ (PowerSeries.log ℚ) =
+    (1 + PowerSeries.X : PowerSeries ℚ) * (PowerSeries.derivative (R := ℚ)) (PowerSeries.log ℚ) = 1 := by
+  have hgeom : (PowerSeries.derivative (R := ℚ)) (PowerSeries.log ℚ) =
       PowerSeries.mk fun n => (-1 : ℚ) ^ n := by
     ext n
     rw [PowerSeries.coeff_derivative, PowerSeries.coeff_log, PowerSeries.coeff_mk]
@@ -498,10 +498,10 @@ private theorem intEgf_log (f : ℕ → ℤ) (hf : f 0 = 1) :
       show (1 : PowerSeries ℚ) = PowerSeries.C 1 from (map_one _).symm, PowerSeries.subst_C]
     change (1 : PowerSeries ℚ) + (intEgf f - 1) = intEgf f
     ring
-  have hdlhs : intEgf f * PowerSeries.derivative ℚ (PowerSeries.logOf (intEgf f)) =
-      PowerSeries.derivative ℚ (intEgf f) := by
+  have hdlhs : intEgf f * (PowerSeries.derivative (R := ℚ)) (PowerSeries.logOf (intEgf f)) =
+      (PowerSeries.derivative (R := ℚ)) (intEgf f) := by
     have hprod : intEgf f *
-        PowerSeries.subst (intEgf f - 1) (PowerSeries.derivative ℚ (PowerSeries.log ℚ)) = 1 := by
+        PowerSeries.subst (intEgf f - 1) ((PowerSeries.derivative (R := ℚ)) (PowerSeries.log ℚ)) = 1 := by
       conv_lhs => arg 1; rw [← h1X]
       rw [← PowerSeries.subst_mul hhs, one_add_X_mul_derivative_log,
         show (1 : PowerSeries ℚ) = PowerSeries.C 1 from (map_one _).symm, PowerSeries.subst_C]
@@ -512,23 +512,23 @@ private theorem intEgf_log (f : ℕ → ℤ) (hf : f 0 = 1) :
     rw [← intEgf_mul, ← intEgf_one]
     exact congrArg intEgf (funext (hurwitzInv_mul f hf))
   have hdlog : hurwitzDeriv (hurwitzLog f) = hurwitzMul (hurwitzDeriv f) (hurwitzInv f) := rfl
-  have hdrhs : intEgf f * PowerSeries.derivative ℚ (intEgf (hurwitzLog f)) =
-      PowerSeries.derivative ℚ (intEgf f) := by
+  have hdrhs : intEgf f * (PowerSeries.derivative (R := ℚ)) (intEgf (hurwitzLog f)) =
+      (PowerSeries.derivative (R := ℚ)) (intEgf f) := by
     rw [intEgf_deriv, intEgf_deriv, hdlog, intEgf_mul]
     calc intEgf f * (intEgf (hurwitzDeriv f) * intEgf (hurwitzInv f))
         = intEgf (hurwitzDeriv f) * (intEgf (hurwitzInv f) * intEgf f) := by ring
       _ = intEgf (hurwitzDeriv f) := by rw [hinv, mul_one]
   refine PowerSeries.derivative.ext ?_ ?_
-  · calc PowerSeries.derivative ℚ (PowerSeries.logOf (intEgf f))
+  · calc (PowerSeries.derivative (R := ℚ)) (PowerSeries.logOf (intEgf f))
         = intEgf (hurwitzInv f) * intEgf f *
-            PowerSeries.derivative ℚ (PowerSeries.logOf (intEgf f)) := by rw [hinv, one_mul]
+            (PowerSeries.derivative (R := ℚ)) (PowerSeries.logOf (intEgf f)) := by rw [hinv, one_mul]
       _ = intEgf (hurwitzInv f) * (intEgf f *
-            PowerSeries.derivative ℚ (PowerSeries.logOf (intEgf f))) := by ring
+            (PowerSeries.derivative (R := ℚ)) (PowerSeries.logOf (intEgf f))) := by ring
       _ = intEgf (hurwitzInv f) * (intEgf f *
-            PowerSeries.derivative ℚ (intEgf (hurwitzLog f))) := by rw [hdlhs, hdrhs]
+            (PowerSeries.derivative (R := ℚ)) (intEgf (hurwitzLog f))) := by rw [hdlhs, hdrhs]
       _ = intEgf (hurwitzInv f) * intEgf f *
-            PowerSeries.derivative ℚ (intEgf (hurwitzLog f)) := by ring
-      _ = PowerSeries.derivative ℚ (intEgf (hurwitzLog f)) := by rw [hinv, one_mul]
+            (PowerSeries.derivative (R := ℚ)) (intEgf (hurwitzLog f)) := by ring
+      _ = (PowerSeries.derivative (R := ℚ)) (intEgf (hurwitzLog f)) := by rw [hinv, one_mul]
   · rw [PowerSeries.constantCoeff_logOf hcf, constantCoeff_intEgf]
     simp [hurwitzLog]
 
@@ -538,36 +538,36 @@ private theorem intEgf_exp_log (f : ℕ → ℤ) (hf : f 0 = 1) :
   have hcL : PowerSeries.constantCoeff L = 0 := by simp [L, constantCoeff_intEgf, hurwitzLog]
   have hhs : PowerSeries.HasSubst L := PowerSeries.HasSubst.of_constantCoeff_zero' hcL
   set E := PowerSeries.subst L (PowerSeries.exp ℚ)
-  have hdE : PowerSeries.derivative ℚ E = E * PowerSeries.derivative ℚ L := by
+  have hdE : (PowerSeries.derivative (R := ℚ)) E = E * (PowerSeries.derivative (R := ℚ)) L := by
     simp [E, PowerSeries.derivative_subst hhs, PowerSeries.derivative_exp]
   have hinv : intEgf f * intEgf (hurwitzInv f) = 1 := by
     rw [← intEgf_mul, ← intEgf_one]
     exact congrArg intEgf (funext (hurwitzMul_inv f hf))
-  have hdL : PowerSeries.derivative ℚ L =
-      PowerSeries.derivative ℚ (intEgf f) * intEgf (hurwitzInv f) := by
+  have hdL : (PowerSeries.derivative (R := ℚ)) L =
+      (PowerSeries.derivative (R := ℚ)) (intEgf f) * intEgf (hurwitzInv f) := by
     simp only [L, intEgf_deriv]
     rw [← intEgf_mul]; rfl
-  have hdProd : PowerSeries.derivative ℚ (intEgf f * intEgf (hurwitzInv f)) = 0 := by
+  have hdProd : (PowerSeries.derivative (R := ℚ)) (intEgf f * intEgf (hurwitzInv f)) = 0 := by
     rw [hinv, PowerSeries.derivative_one]
   rw [Derivation.leibniz] at hdProd
-  have hdInv : intEgf f * PowerSeries.derivative ℚ (intEgf (hurwitzInv f)) =
-      -(intEgf (hurwitzInv f) * PowerSeries.derivative ℚ (intEgf f)) := by
-    change intEgf f * PowerSeries.derivative ℚ (intEgf (hurwitzInv f)) +
-      intEgf (hurwitzInv f) * PowerSeries.derivative ℚ (intEgf f) = 0 at hdProd
+  have hdInv : intEgf f * (PowerSeries.derivative (R := ℚ)) (intEgf (hurwitzInv f)) =
+      -(intEgf (hurwitzInv f) * (PowerSeries.derivative (R := ℚ)) (intEgf f)) := by
+    change intEgf f * (PowerSeries.derivative (R := ℚ)) (intEgf (hurwitzInv f)) +
+      intEgf (hurwitzInv f) * (PowerSeries.derivative (R := ℚ)) (intEgf f) = 0 at hdProd
     exact eq_neg_of_add_eq_zero_left hdProd
-  have hdEI : PowerSeries.derivative ℚ (E * intEgf (hurwitzInv f)) = 0 := by
+  have hdEI : (PowerSeries.derivative (R := ℚ)) (E * intEgf (hurwitzInv f)) = 0 := by
     rw [Derivation.leibniz]
-    change E * PowerSeries.derivative ℚ (intEgf (hurwitzInv f)) +
-      intEgf (hurwitzInv f) * PowerSeries.derivative ℚ E = 0
-    have hmulI : PowerSeries.derivative ℚ (intEgf (hurwitzInv f)) =
-        -(intEgf (hurwitzInv f) * PowerSeries.derivative ℚ L) := by
-      calc PowerSeries.derivative ℚ (intEgf (hurwitzInv f))
+    change E * (PowerSeries.derivative (R := ℚ)) (intEgf (hurwitzInv f)) +
+      intEgf (hurwitzInv f) * (PowerSeries.derivative (R := ℚ)) E = 0
+    have hmulI : (PowerSeries.derivative (R := ℚ)) (intEgf (hurwitzInv f)) =
+        -(intEgf (hurwitzInv f) * (PowerSeries.derivative (R := ℚ)) L) := by
+      calc (PowerSeries.derivative (R := ℚ)) (intEgf (hurwitzInv f))
           = intEgf (hurwitzInv f) * (intEgf f *
-              PowerSeries.derivative ℚ (intEgf (hurwitzInv f))) := by
+              (PowerSeries.derivative (R := ℚ)) (intEgf (hurwitzInv f))) := by
               rw [← mul_assoc, mul_comm (intEgf (hurwitzInv f)), hinv, one_mul]
         _ = intEgf (hurwitzInv f) *
-              (-(intEgf (hurwitzInv f) * PowerSeries.derivative ℚ (intEgf f))) := by rw [hdInv]
-        _ = -(intEgf (hurwitzInv f) * PowerSeries.derivative ℚ L) := by rw [hdL]; ring
+              (-(intEgf (hurwitzInv f) * (PowerSeries.derivative (R := ℚ)) (intEgf f))) := by rw [hdInv]
+        _ = -(intEgf (hurwitzInv f) * (PowerSeries.derivative (R := ℚ)) L) := by rw [hdL]; ring
     rw [hmulI, hdE]; ring
   have hEI : E * intEgf (hurwitzInv f) = 1 := by
     refine PowerSeries.derivative.ext ?_ ?_
@@ -2528,7 +2528,7 @@ theorem a386645_positivity_and_growth :
     fun n hn => a386645Log_eq_lComb n ▸ (hpos n).2 hn, hineq, ?_⟩
   intro R
   obtain ⟨K, hK⟩ : ∃ K : ℕ, 1 ≤ K ∧ |R| ≤ (K : ℚ) := by
-    obtain ⟨m, hm⟩ := exists_nat_ge |R|
+    obtain ⟨m, hm'⟩ := exists_nat_gt |R|; have hm : |R| ≤ (m : ℚ) := hm'.le
     exact ⟨max m 1, le_max_right _ _, le_trans hm (Nat.cast_le.mpr (le_max_left _ _))⟩
   have hpow_lb : ∀ m r : ℕ, r ≤ m → ((Nat.factorial m / Nat.factorial (m - r) : ℕ) : ℤ) ≤
       hurwitzPow (genHannaSeq 1 1 []) m r := by
