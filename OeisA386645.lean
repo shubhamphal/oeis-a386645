@@ -2528,8 +2528,8 @@ theorem a386645_positivity_and_growth :
     fun n hn => a386645Log_eq_lComb n ▸ (hpos n).2 hn, hineq, ?_⟩
   intro R
   obtain ⟨K, hK⟩ : ∃ K : ℕ, 1 ≤ K ∧ |R| ≤ (K : ℚ) := by
-    let m : ℕ := ⌈|R|⌉₊; have hm : |R| ≤ (m : ℚ) := Nat.le_ceil |R|
-    exact ⟨max m 1, le_max_right _ _, le_trans hm (Nat.cast_le.mpr (le_max_left _ _))⟩
+    let m := |R|.num.natAbs; refine ⟨m + 1, by omega, (Rat.num_div_den |R|).symm.trans_le ?_⟩
+    exact (div_le_self (by simp) (Nat.one_le_cast.mpr |R|.den_pos)).trans (by norm_cast; omega)
   have hpow_lb : ∀ m r : ℕ, r ≤ m → ((Nat.factorial m / Nat.factorial (m - r) : ℕ) : ℤ) ≤
       hurwitzPow (genHannaSeq 1 1 []) m r := by
     intro m
